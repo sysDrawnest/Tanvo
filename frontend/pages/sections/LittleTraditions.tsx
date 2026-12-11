@@ -1,195 +1,146 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
+
+/**
+ * Campaign photograph path for "The Little Heirlooms" (Little Traditions).
+ * Replace this file in `frontend/public/` with the final TANVO campaign photograph
+ * featuring both the young Indian boy and girl in the Odisha heritage courtyard.
+ */
+const CAMPAIGN_IMAGE_SRC = '/kids-little-heirlooms-campaign.jpg';
 
 const LittleTraditions: React.FC = () => {
-  const containerRef = useRef<HTMLElement>(null);
-  const [isDesktop, setIsDesktop] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
+  const [imageError, setImageError] = useState(false);
 
-  // Monitor window resize to safely toggle parallax on desktop
-  useEffect(() => {
-    const handleResize = () => setIsDesktop(window.innerWidth >= 1024);
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"]
-  });
-
-  // Parallax offsets for left and right columns
-  const yLeft = useTransform(scrollYProgress, [0, 1], [-40, 40]);
-  const yRight = useTransform(scrollYProgress, [0, 1], [40, -40]);
-
-  // Container reveal variants
-  const sectionVariants = {
-    hidden: {},
+  const imageVariants = {
+    hidden: shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 1.02 },
     visible: {
+      opacity: 1,
+      scale: 1,
       transition: {
-        staggerChildren: 0.15
-      }
-    }
+        duration: shouldReduceMotion ? 0 : 1.1,
+        ease: [0.16, 1, 0.3, 1] as const,
+      },
+    },
   };
 
-  const centerContentVariants = {
-    hidden: { opacity: 0, y: 30 },
+  const panelVariants = {
+    hidden: shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 20 },
     visible: {
       opacity: 1,
       y: 0,
       transition: {
-        duration: 1.2,
-        ease: [0.16, 1, 0.3, 1]
-      }
-    }
-  };
-
-  const imageLeftVariants = {
-    hidden: { opacity: 0, x: -50 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      transition: {
-        duration: 1.2,
-        ease: [0.16, 1, 0.3, 1]
-      }
-    }
-  };
-
-  const imageRightVariants = {
-    hidden: { opacity: 0, x: 50 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      transition: {
-        duration: 1.2,
-        ease: [0.16, 1, 0.3, 1]
-      }
-    }
-  };
-
-  const gridBackgroundStyle = {
-    background: `
-      linear-gradient(90deg, rgba(201, 168, 76, 0.03) 1px, transparent 1px) 0 0 / 24px 24px,
-      linear-gradient(rgba(201, 168, 76, 0.03) 1px, transparent 1px) 0 0 / 24px 24px,
-      #F9F5EE
-    `
+        duration: shouldReduceMotion ? 0 : 0.9,
+        delay: shouldReduceMotion ? 0 : 0.2,
+        ease: [0.16, 1, 0.3, 1] as const,
+      },
+    },
   };
 
   return (
-    <motion.section
-      ref={containerRef}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.2 }}
-      variants={sectionVariants}
-      style={gridBackgroundStyle}
-      className="relative overflow-hidden py-16 lg:py-0 w-full"
+    <section
+      aria-labelledby="little-traditions-heading"
+      className="w-full bg-[#F9F5EE] py-16 sm:py-20 lg:py-28 px-4 sm:px-6 lg:px-10"
     >
-      {/* Soft textile overlay grain */}
-      <div className="absolute inset-0 pointer-events-none opacity-[0.015] bg-[radial-gradient(#000_1px,transparent_1px)] [background-size:16px_16px]" />
-
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row items-stretch min-h-[600px] lg:min-h-[850px] relative">
-          
-          {/* LEFT COLUMN: Girl Portrait */}
+      <div className="max-w-[1440px] mx-auto">
+        <div className="relative">
+          {/* Dominant Large-Format Editorial Campaign Photograph */}
           <motion.div
-            variants={imageLeftVariants}
-            className="w-full lg:w-[35%] h-[500px] sm:h-[600px] lg:h-auto overflow-hidden relative group self-center lg:self-stretch my-6 lg:my-12 shadow-2xl lg:shadow-none"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={imageVariants}
+            className="relative w-full aspect-[4/3] sm:aspect-[16/10] lg:aspect-[16/9] overflow-hidden bg-[#F4EDE0]"
           >
-            <div className="w-full h-full overflow-hidden relative">
-              <motion.img
-                style={{ y: isDesktop ? yLeft : 0, scale: 1.12 }}
-                whileHover={{ scale: 1.16 }}
-                transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-                src="/kids_campaign_girl.png"
-                alt="Girls Heritage Collection Portrait"
-                className="w-full h-full object-cover object-center absolute inset-0"
+            {!imageError ? (
+              <img
+                src={CAMPAIGN_IMAGE_SRC}
+                alt="The Little Heirlooms — A young Indian girl in a traditional Sambalpuri silk lehenga and a young Indian boy in a handcrafted kurta-dhoti ensemble walking together in an Odisha heritage palace courtyard"
+                onError={() => setImageError(true)}
+                className="w-full h-full object-cover object-center"
               />
-              {/* Soft vignetting & edge blend to center */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0d0b0a]/30 via-transparent to-transparent" />
-              <div className="absolute top-0 right-0 bottom-0 w-32 bg-gradient-to-l from-[#F9F5EE] to-transparent pointer-events-none hidden lg:block z-10" />
-            </div>
+            ) : (
+              /* Clearly identifiable temporary campaign placeholder */
+              <div
+                role="img"
+                aria-label="Temporary campaign photograph placeholder for The Little Heirlooms"
+                className="w-full h-full flex flex-col items-center justify-center text-center px-6 py-10 bg-gradient-to-br from-[#F4EDE0] via-[#EDE3D2] to-[#E5D7C3] border border-[#C9A84C]/25"
+              >
+                <span className="font-sans text-[10px] sm:text-[11px] tracking-[0.35em] uppercase text-[#7A6A58] mb-3">
+                  Campaign Photograph Placeholder
+                </span>
+                <p className="font-serif text-xl sm:text-2xl lg:text-3xl text-[#0D0B0A] font-normal mb-2">
+                  The Little Heirlooms
+                </p>
+                <p className="font-sans text-xs sm:text-sm text-[#595550] max-w-md leading-relaxed">
+                  16:9 editorial campaign frame — Young Indian boy &amp; girl in Odisha handloom attire, heritage palace courtyard.
+                </p>
+                <span className="mt-4 font-sans text-[10px] tracking-[0.2em] uppercase text-[#7A6A58]/80">
+                  Replace {CAMPAIGN_IMAGE_SRC}
+                </span>
+              </div>
+            )}
+
+            {/* Subtle editorial vignette to ground the lower-right panel */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D0B0A]/20 via-transparent to-transparent"
+            />
           </motion.div>
 
-          {/* LEFT DIVIDER */}
-          <div className="hidden lg:block w-[1px] bg-gradient-to-b from-transparent via-[#C9A84C]/20 to-transparent self-stretch my-12" />
-
-          {/* CENTER COLUMN: Editorial Storytelling */}
+          {/* Editorial Ivory Text Panel — Overlaps lower-right on desktop, subtle bottom overlap on mobile */}
           <motion.div
-            variants={centerContentVariants}
-            className="w-full lg:w-[30%] flex flex-col justify-center items-center text-center py-16 px-6 sm:px-12 lg:px-8 z-20"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={panelVariants}
+            className="relative z-10 -mt-10 mx-4 sm:mx-8 lg:mx-0 lg:mt-0 lg:absolute lg:bottom-8 lg:right-8 xl:bottom-12 xl:right-12 lg:max-w-[440px] bg-[#F9F5EE] border border-[#C9A84C]/25 shadow-[0_20px_50px_rgba(13,11,10,0.08)] p-6 sm:p-9 lg:p-10"
           >
-            {/* Heritage graphic accent */}
-            <svg className="w-8 h-8 text-[#C9A84C] opacity-75 mb-6" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <circle cx="50" cy="50" r="10" />
-              <circle cx="50" cy="50" r="25" strokeDasharray="3 3" />
-              <path d="M50 5 L50 95 M5 50 L95 50 M18 18 L82 82 M18 82 L82 18" opacity="0.4" />
-              <polygon points="50,15 54,35 74,35 58,47 64,67 50,55 36,67 42,47 26,35 46,35" fill="none" />
-            </svg>
-
-            <span className="text-[10px] sm:text-[11px] tracking-[0.4em] text-[#C9A84C] font-medium uppercase block mb-4">
+            <span className="block font-sans text-[10px] sm:text-[11px] tracking-[0.35em] uppercase text-[#7A6A58] font-medium mb-3">
               TANVO PRESENTS
             </span>
 
-            <h2 className="font-serif text-4xl sm:text-5xl lg:text-[54px] text-[#0D0B0A] font-light leading-tight mb-6">
-              Little <em>Traditions</em>
+            <h2
+              id="little-traditions-heading"
+              className="font-serif text-3xl sm:text-4xl lg:text-[42px] text-[#0D0B0A] font-normal leading-[1.12] tracking-[-0.01em] mb-4"
+            >
+              Little Traditions
             </h2>
 
-            <div className="w-8 h-[1px] bg-[#C9A84C]/45 my-4" />
+            <div className="w-10 h-[1px] bg-[#C9A84C]/60 mb-5" />
 
-            <p className="text-xs sm:text-sm text-[#595550] leading-relaxed font-light font-sans max-w-[320px] mb-8">
-              "Some traditions are too beautiful to wait for adulthood. Thoughtfully handcrafted for little boys and girls, every piece celebrates festivals, family, and the timeless elegance of Indian heritage."
+            <p className="font-sans text-xs sm:text-sm text-[#595550] leading-[1.75] font-normal mb-7">
+              Some traditions are too beautiful to wait for adulthood. Thoughtfully handcrafted for little boys and girls, every piece celebrates festivals, family, and the timeless elegance of Indian heritage.
             </p>
 
-            {/* Primary CTA */}
-            <Link
-              to="/shop?category=Kids+Collection"
-              className="group inline-flex flex-col items-center mb-6"
-            >
-              <span className="text-xs font-semibold tracking-widest uppercase text-[#0D0B0A] hover:text-[#C9A84C] transition-colors duration-300 flex items-center gap-2">
-                Explore Collection 
-                <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
-              </span>
-              <span className="h-[1px] bg-[#C9A84C]/50 w-full mt-2 transition-all duration-300 group-hover:bg-[#C9A84C] group-hover:w-[120%]" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
+              {/* Primary CTA: Understated, editorial */}
+              <Link
+                to="/shop?category=Kids+Collection"
+                className="group inline-flex items-center gap-2.5 bg-[#0D0B0A] text-[#F9F5EE] px-6 py-3 font-sans text-[11px] tracking-[0.22em] uppercase font-medium transition-colors duration-300 hover:bg-[#B5502B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]"
+              >
+                <span>Explore Collection</span>
+                <span
+                  aria-hidden="true"
+                  className="inline-block transition-transform duration-300 group-hover:translate-x-1"
+                >
+                  &rarr;
+                </span>
+              </Link>
 
-            {/* Secondary CTA */}
-            <Link
-              to="/shop"
-              className="text-[10px] tracking-[0.2em] uppercase text-[#595550] hover:text-[#C9A84C] transition-colors duration-300 mt-2 border-b border-dashed border-[#595550]/30 hover:border-[#C9A84C] pb-0.5"
-            >
-              View Family Collection
-            </Link>
-          </motion.div>
-
-          {/* RIGHT DIVIDER */}
-          <div className="hidden lg:block w-[1px] bg-gradient-to-b from-transparent via-[#C9A84C]/20 to-transparent self-stretch my-12" />
-
-          {/* RIGHT COLUMN: Boy Portrait */}
-          <motion.div
-            variants={imageRightVariants}
-            className="w-full lg:w-[35%] h-[500px] sm:h-[600px] lg:h-auto overflow-hidden relative group self-center lg:self-stretch my-6 lg:my-12 shadow-2xl lg:shadow-none"
-          >
-            <div className="w-full h-full overflow-hidden relative">
-              <motion.img
-                style={{ y: isDesktop ? yRight : 0, scale: 1.12 }}
-                whileHover={{ scale: 1.16 }}
-                transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-                src="/kids_campaign_boy.png"
-                alt="Boys Heritage Collection Portrait"
-                className="w-full h-full object-cover object-center absolute inset-0"
-              />
-              {/* Soft vignetting & edge blend to center */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0d0b0a]/30 via-transparent to-transparent" />
-              <div className="absolute top-0 left-0 bottom-0 w-32 bg-gradient-to-r from-[#F9F5EE] to-transparent pointer-events-none hidden lg:block z-10" />
+              {/* Secondary CTA */}
+              <Link
+                to="/shop"
+                className="font-sans text-[11px] tracking-[0.2em] uppercase text-[#595550] hover:text-[#0D0B0A] border-b border-[#7A6A58]/40 hover:border-[#0D0B0A] pb-0.5 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]"
+              >
+                View Family Collection
+              </Link>
             </div>
           </motion.div>
-
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 };
 
