@@ -41,7 +41,7 @@ const LittleTraditions: React.FC = () => {
   return (
     <section
       aria-labelledby="little-traditions-heading"
-      className="w-full bg-[#F9F5EE] py-16 sm:py-20 lg:py-28 px-4 sm:px-6 lg:px-10"
+      className="w-full bg-[#F9F5EE] py-8 sm:py-12 lg:py-28 px-4 sm:px-6 lg:px-10"
     >
       <div className="max-w-[1440px] mx-auto">
         <div className="relative">
@@ -51,7 +51,7 @@ const LittleTraditions: React.FC = () => {
             whileInView="visible"
             viewport={{ once: true, amount: 0.2 }}
             variants={imageVariants}
-            className="relative w-full aspect-[4/3] sm:aspect-[16/10] lg:aspect-[16/9] overflow-hidden bg-[#F4EDE0]"
+            className="relative w-full h-[380px] sm:h-[420px] lg:h-auto lg:aspect-[16/9] overflow-hidden bg-[#F4EDE0]"
           >
             {!imageError ? (
               <img
@@ -89,36 +89,42 @@ const LittleTraditions: React.FC = () => {
             />
           </motion.div>
 
-          {/* Editorial Ivory Text Panel — Overlaps lower-right on desktop, subtle bottom overlap on mobile */}
+          {/* Editorial Ivory Text Panel — Compact overlay on mobile, lower-right overlay on desktop */}
           <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.2 }}
             variants={panelVariants}
-            className="relative z-10 -mt-10 mx-4 sm:mx-8 lg:mx-0 lg:mt-0 lg:absolute lg:bottom-8 lg:right-8 xl:bottom-12 xl:right-12 lg:max-w-[440px] bg-[#F9F5EE] border border-[#C9A84C]/25 shadow-[0_20px_50px_rgba(13,11,10,0.08)] p-6 sm:p-9 lg:p-10"
+            className="absolute z-10 bottom-3 left-3 right-3 sm:bottom-5 sm:left-5 sm:right-auto sm:max-w-[380px] lg:left-auto lg:bottom-8 lg:right-8 xl:bottom-12 xl:right-12 lg:max-w-[440px] bg-[#F9F5EE]/95 backdrop-blur-[2px] lg:bg-[#F9F5EE] border border-[#C9A84C]/25 shadow-[0_12px_32px_rgba(13,11,10,0.12)] lg:shadow-[0_20px_50px_rgba(13,11,10,0.08)] p-4 sm:p-5 lg:p-10"
           >
-            <span className="block font-sans text-[10px] sm:text-[11px] tracking-[0.35em] uppercase text-[#7A6A58] font-medium mb-3">
+            <span className="block font-sans text-[9px] sm:text-[10px] lg:text-[11px] tracking-[0.3em] lg:tracking-[0.35em] uppercase text-[#7A6A58] font-medium mb-1.5 lg:mb-3">
               TANVO PRESENTS
             </span>
 
             <h2
               id="little-traditions-heading"
-              className="font-serif text-3xl sm:text-4xl lg:text-[42px] text-[#0D0B0A] font-normal leading-[1.12] tracking-[-0.01em] mb-4"
+              className="font-serif text-2xl sm:text-[28px] lg:text-[42px] text-[#0D0B0A] font-normal leading-[1.12] tracking-[-0.01em] mb-2 lg:mb-4"
             >
               Little Traditions
             </h2>
 
-            <div className="w-10 h-[1px] bg-[#C9A84C]/60 mb-5" />
+            <div className="hidden lg:block w-10 h-[1px] bg-[#C9A84C]/60 mb-5" />
 
-            <p className="font-sans text-xs sm:text-sm text-[#595550] leading-[1.75] font-normal mb-7">
+            {/* Concise mobile description */}
+            <p className="lg:hidden font-sans text-[11px] sm:text-xs text-[#595550] leading-[1.55] font-normal mb-3.5">
+              Handcrafted for little boys and girls, celebrating festivals, family, and timeless Indian heritage.
+            </p>
+
+            {/* Full desktop description */}
+            <p className="hidden lg:block font-sans text-sm text-[#595550] leading-[1.75] font-normal mb-7">
               Some traditions are too beautiful to wait for adulthood. Thoughtfully handcrafted for little boys and girls, every piece celebrates festivals, family, and the timeless elegance of Indian heritage.
             </p>
 
-            <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
+            <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
               {/* Primary CTA: Understated, editorial */}
               <Link
                 to="/shop?category=Kids+Collection"
-                className="group inline-flex items-center gap-2.5 bg-[#0D0B0A] text-[#F9F5EE] px-6 py-3 font-sans text-[11px] tracking-[0.22em] uppercase font-medium transition-colors duration-300 hover:bg-[#B5502B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]"
+                className="group inline-flex items-center gap-2 bg-[#0D0B0A] text-[#F9F5EE] px-4 py-2 lg:px-6 lg:py-3 font-sans text-[10px] lg:text-[11px] tracking-[0.2em] lg:tracking-[0.22em] uppercase font-medium transition-colors duration-300 hover:bg-[#B5502B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]"
               >
                 <span>Explore Collection</span>
                 <span
@@ -129,10 +135,10 @@ const LittleTraditions: React.FC = () => {
                 </span>
               </Link>
 
-              {/* Secondary CTA */}
+              {/* Secondary CTA (desktop only to keep mobile compact) */}
               <Link
                 to="/shop"
-                className="font-sans text-[11px] tracking-[0.2em] uppercase text-[#595550] hover:text-[#0D0B0A] border-b border-[#7A6A58]/40 hover:border-[#0D0B0A] pb-0.5 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]"
+                className="hidden lg:inline-block font-sans text-[11px] tracking-[0.2em] uppercase text-[#595550] hover:text-[#0D0B0A] border-b border-[#7A6A58]/40 hover:border-[#0D0B0A] pb-0.5 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]"
               >
                 View Family Collection
               </Link>
