@@ -51,7 +51,7 @@ const LittleTraditions: React.FC = () => {
             whileInView="visible"
             viewport={{ once: true, amount: 0.2 }}
             variants={imageVariants}
-            className="relative w-full h-[380px] sm:h-[420px] lg:h-auto lg:aspect-[16/9] overflow-hidden bg-[#F4EDE0]"
+            className="relative w-full aspect-[3/4] sm:aspect-[4/3] lg:aspect-[16/9] overflow-hidden bg-[#F4EDE0]"
           >
             {!imageError ? (
               <img
