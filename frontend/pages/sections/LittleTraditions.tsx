@@ -7,7 +7,8 @@ import { motion, useReducedMotion } from 'framer-motion';
  * Replace this file in `frontend/public/` with the final TANVO campaign photograph
  * featuring both the young Indian boy and girl in the Odisha heritage courtyard.
  */
-const CAMPAIGN_IMAGE_SRC = '/kids-little-heirlooms-campaign.jpg';
+const CAMPAIGN_IMAGE_DESKTOP = '/kids-little-heirlooms-campaign.jpg';
+const CAMPAIGN_IMAGE_MOBILE = '/kids-little-heirlooms-campaign mobile .png';
 
 const LittleTraditions: React.FC = () => {
   const shouldReduceMotion = useReducedMotion();
@@ -54,12 +55,15 @@ const LittleTraditions: React.FC = () => {
             className="relative w-full aspect-[3/4] sm:aspect-[4/3] lg:aspect-[16/9] overflow-hidden bg-[#F4EDE0]"
           >
             {!imageError ? (
-              <img
-                src={CAMPAIGN_IMAGE_SRC}
-                alt="The Little Heirlooms — A young Indian girl in a traditional Sambalpuri silk lehenga and a young Indian boy in a handcrafted kurta-dhoti ensemble walking together in an Odisha heritage palace courtyard"
-                onError={() => setImageError(true)}
-                className="w-full h-full object-cover object-center"
-              />
+              <picture className="w-full h-full block">
+                <source media="(max-width: 639px)" srcSet={CAMPAIGN_IMAGE_MOBILE} />
+                <img
+                  src={CAMPAIGN_IMAGE_DESKTOP}
+                  alt="The Little Heirlooms — A young Indian girl in a traditional Sambalpuri silk lehenga and a young Indian boy in a handcrafted kurta-dhoti ensemble walking together in an Odisha heritage palace courtyard"
+                  onError={() => setImageError(true)}
+                  className="w-full h-full object-cover object-center"
+                />
+              </picture>
             ) : (
               /* Clearly identifiable temporary campaign placeholder */
               <div
@@ -77,7 +81,7 @@ const LittleTraditions: React.FC = () => {
                   16:9 editorial campaign frame — Young Indian boy &amp; girl in Odisha handloom attire, heritage palace courtyard.
                 </p>
                 <span className="mt-4 font-sans text-[10px] tracking-[0.2em] uppercase text-[#7A6A58]/80">
-                  Replace {CAMPAIGN_IMAGE_SRC}
+                  Replace {CAMPAIGN_IMAGE_DESKTOP}
                 </span>
               </div>
             )}
