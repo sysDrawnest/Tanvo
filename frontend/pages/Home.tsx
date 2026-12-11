@@ -20,8 +20,7 @@ import WhatsAppOrder from '../components/WhatsAppOrder';
 import HandwovenHeritage from './sections/HandwovenHeritage';
 import DrapedEveryMoment from './sections/DrapedEveryMoment';
 import BrandStorySection from './sections/BrandStorySection';
-import MensTraditionalAttireBanner from './sections/MensTraditionalAttireBanner';
-import ModernMuse from './sections/ModernMuse';
+import CollectionShowcaseCarousel from './sections/CollectionShowcaseCarousel';
 import VideoBanner from './sections/VideoBanner';
 import LittleTraditions from './sections/LittleTraditions';
 
@@ -100,8 +99,7 @@ const Home: React.FC = () => {
 
         <EditorialBanner />
 
-        <MensTraditionalAttireBanner />
-        <ModernMuse />
+        <CollectionShowcaseCarousel />
         <DrapedEveryMoment />
         <LittleTraditions />
         <WhyChooseUs />
