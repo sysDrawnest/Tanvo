@@ -103,8 +103,8 @@ const Home: React.FC = () => {
         <MensTraditionalAttireBanner />
         <ModernMuse />
         <DrapedEveryMoment />
-        <WhyChooseUs />
         <LittleTraditions />
+        <WhyChooseUs />
         <TrustSignals />
         <BrandStorySection />
 
