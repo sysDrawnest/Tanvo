@@ -1,120 +1,115 @@
-# TANVO — Customer Stories, UGC & Social Proof ("Worn, Loved & Shared") Feature Report
+# TANVO — Customer Stories & Community Showcase (“Worn, Loved & Shared”)
+
+**Feature Report, Admin User Guide & Storefront Experience**
+
+---
 
 ## 1. Overview
 
-The **Customer Stories & Community Showcase** feature (`Worn, Loved & Shared`) provides a full-stack, editorial social-proof gallery on the TANVO homepage, backed by MongoDB, Express, Cloudinary media storage, and a dedicated Admin Dashboard management interface.
+The **Customer Stories & Community Showcase** feature integrates real customer moments—WhatsApp video testimonials, Instagram reels/photographs, admin-curated vertical videos, and verified website product reviews—into an editorial homepage gallery titled **“Worn, Loved & Shared”**.
 
-It combines:
-- Customer video testimonials (9:16 vertical format) from WhatsApp, Instagram, or direct admin uploads.
-- Customer photographs with optional testimonials and Instagram attribution.
-- Existing approved website `Review` records (including `isVerifiedPurchase` status derived from order records, without duplicating database records).
-
----
-
-## 2. Files Created & Modified
-
-### Backend
-- **Created** `backend/src/models/CustomerStory.js` — Mongoose schema, consent pre-save guard, and query indexes.
-- **Created** `backend/src/controllers/customerStoryController.js` — Storefront and Admin controllers, Cloudinary upload/optimization/cleanup helpers, and `Review` integration.
-- **Created** `backend/src/routes/customerStoryRoutes.js` — Public (`publicCustomerStoryRouter`) and admin-protected (`adminCustomerStoryRouter`) Express routers.
-- **Modified** `backend/src/middleware/upload.js` — Added `uploadStoryMedia` (supports images up to 10MB and videos up to 50MB) and `handleStoryUploadError`.
-- **Modified** `backend/src/server.js` — Mounted `/api/customer-stories` and `/api/admin/customer-stories`, and added `PATCH` to CORS allowed `methods`.
-
-### Frontend
-- **Created** `frontend/pages/sections/CustomerStories.tsx` — Storefront editorial horizontal gallery section with continuous scroll, pause/play and prev/next controls, keyboard/touch support, and on-demand 9:16 video modal playback.
-- **Created** `frontend/pages/admin/AdminCustomerStories.tsx` — Admin Dashboard management UI for creating, uploading, previewing, filtering, reordering, publishing/unpublishing, editing, and deleting customer stories.
-- **Modified** `frontend/pages/Home.tsx` — Integrated `<CustomerStories />` after `<BrandStorySection />`.
-- **Modified** `frontend/pages/Admin.tsx` — Added **Customer Stories** (`/admin/customer-stories`) to the admin sidebar navigation.
-- **Modified** `frontend/App.tsx` — Registered `<Route path="customer-stories" element={<AdminCustomerStories />} />` under the protected `/admin` routes.
+The system is built end-to-end across:
+- **Database (`MongoDB / Mongoose`)**: `CustomerStory` model with built-in consent enforcement.
+- **Media Delivery (`Cloudinary`)**: Automated video/image optimization and poster thumbnail generation.
+- **Backend API (`Express`)**: Public storefront endpoint (hiding unpublished stories and internal consent data) and admin-protected CRUD, upload, publish, and reorder endpoints.
+- **Admin Dashboard (`React`)**: Dedicated **Admin Dashboard → Customer Stories** management workspace.
+- **Storefront (`React`)**: Responsive horizontal editorial carousel on the homepage.
 
 ---
 
-## 3. Database Schema (`CustomerStory`)
+## 2. How the Admin Can Use It
 
-Defined in `backend/src/models/CustomerStory.js`:
+### Accessing the Workspace
+1. Sign in to the **Admin Dashboard** (`/admin`).
+2. In the left sidebar, click **Customer Stories** (`/admin/customer-stories`).
 
-| Field | Type | Notes |
-| --- | --- | --- |
-| `contentType` | `String` | Required; enum: `'video'`, `'image'`, `'review'` |
-| `source` | `String` | Required; enum: `'instagram'`, `'whatsapp'`, `'admin'`, `'website'` |
-| `customerName` | `String` | Trimmed, max 100 chars |
-| `instagramHandle` | `String` | Trimmed, max 60 chars |
-| `caption` | `String` | Trimmed, max 500 chars |
-| `mediaUrl` | `String` | Cloudinary delivery URL |
-| `thumbnailUrl` | `String` | Poster / thumbnail URL |
-| `cloudinaryPublicId` | `String` | Stored for asset replacement & deletion cleanup |
-| `cloudinaryResourceType` | `String` | `'image'`, `'video'`, or `''` |
-| `product` | `ObjectId` | Optional ref to `Product` |
-| `review` | `ObjectId` | Optional ref to `Review` |
-| `rating` | `Number` | Optional `1`–`5` |
-| `consentGranted` | `Boolean` | Default `false` |
-| `consentDate` | `Date` | Recorded consent timestamp |
-| `consentMethod` | `String` | `'whatsapp'`, `'instagram_dm'`, `'email'`, `'written'`, `'website_terms'`, `'other'`, `''` |
-| `isPublished` | `Boolean` | Default `false` |
-| `isFeatured` | `Boolean` | Default `false` |
-| `displayOrder` | `Number` | Default `0` |
-| `createdAt` / `updatedAt` | `Date` | Mongoose `timestamps: true` |
+### Adding a New Customer Story
+1. Click **Add Customer Story** in the top-right corner.
+2. **Choose Content Type & Source**:
+   - **Content Type**: `Vertical Video (9:16)`, `Customer Photograph`, or `Curated Review`.
+   - **Source**: `WhatsApp`, `Instagram`, `Admin Upload`, or `Website`.
+3. **Upload Media**:
+   - For videos: upload MP4, MOV, or WebM (up to **50 MB**; ~15-second 9:16 vertical clips recommended). Cloudinary automatically generates an optimized delivery URL and a JPG poster thumbnail. You may also upload a custom poster thumbnail if desired.
+   - For photographs: upload JPEG, PNG, or WebP (up to **10 MB**).
+   - A live preview appears immediately inside the form.
+4. **Add Customer Details & Link Product**:
+   - **Customer Display Name** (e.g., `Ananya Mishra`).
+   - **Instagram Handle** (optional, entered without `@`, e.g., `ananya.drapes`).
+   - **Caption / Testimonial** (up to 500 characters).
+   - **Link to TANVO Product** (optional): Select any existing product from the dropdown so customers can click straight through to that saree or ensemble.
+   - **Display Order**: Numeric order controlling where the story appears in the gallery (`0` appears first; featured stories are prioritized).
+5. **Record Customer Consent (Required to Publish)**:
+   - Check **Customer Consent Granted** only after explicit permission has been obtained from the customer.
+   - Select the **Consent Method** (`WhatsApp Message`, `Instagram DM`, `Email`, `Written / Signed`, `Website Terms`, or `Other`) and **Consent Date**.
+   - *Note*: The system blocks publishing—both in the UI and on the backend—unless `consentGranted` is recorded.
+6. **Publish or Save as Draft**:
+   - Check **Publish to Storefront** to make it live immediately, or leave it unchecked to save as a draft.
+   - Optionally check **Featured Story** to prioritize it at the front of the gallery.
+   - Click **Create Story**.
 
-### Indexes & Validation
-- Compound indexes on `{ isPublished: 1, displayOrder: 1, createdAt: -1 }` and `{ source: 1, isPublished: 1 }`.
-- Pre-save hook rejects saving with `isPublished: true` if `consentGranted` is `false`.
-
----
-
-## 4. API Endpoints
-
-### Public Storefront
-- `GET /api/customer-stories`
-  - Query params: `page` (default `1`), `limit` (default `20`, max `40`).
-  - Returns stories where `{ isPublished: true, consentGranted: true }`, sorted by `isFeatured: -1, displayOrder: 1, createdAt: -1`.
-  - Explicitly strips `consentGranted`, `consentDate`, `consentMethod`, `cloudinaryPublicId`, and `cloudinaryResourceType`.
-  - On `page=1`, appends approved `Review` documents (`status: 'approved'`) not already linked via `CustomerStory.review`, preserving `isVerifiedPurchase` from the `Review` model.
-
-### Admin Protected (`protect` + `admin` middleware)
-- `GET /api/admin/customer-stories` — Paginated list with filters (`source`, `contentType`, `isPublished`, `consentGranted`).
-- `POST /api/admin/customer-stories` — `multipart/form-data` (`media`, optional `thumbnail`) or JSON; uploads to Cloudinary (`tanvo/customer-stories`), generates optimized delivery URLs and video JPG posters, and enforces consent before publishing.
-- `PUT /api/admin/customer-stories/:id` — Updates metadata/consent/publication status and replaces Cloudinary media if a new file is uploaded (destroying the old asset).
-- `PATCH /api/admin/customer-stories/:id/publish` — Toggles or sets `isPublished` (returns `400` if `consentGranted` is `false`).
-- `PUT /api/admin/customer-stories/reorder` — Batch updates `displayOrder` via `CustomerStory.bulkWrite`.
-- `DELETE /api/admin/customer-stories/:id` — Deletes the document and calls `cloudinary.uploader.destroy` on `cloudinaryPublicId`.
+### Managing Existing Stories
+- **Filter**: Filter the grid by **Source** (`WhatsApp`, `Instagram`, `Admin Upload`, `Website`), **Content Type** (`Video`, `Photograph`, `Review`), or **Status** (`Published`, `Unpublished / Draft`).
+- **Preview Video**: Click the play button on any video card to preview playback directly in the admin dashboard.
+- **Publish / Unpublish**: Click **Publish** or **Unpublish** on any card to toggle storefront visibility (requires recorded consent).
+- **Reorder**: Use the **↑ / ↓** arrows at the bottom-left of any card to adjust display order; changes persist immediately.
+- **Edit**: Click the edit icon to update captions, linked products, consent details, or replace the uploaded media (replacing media automatically deletes the old asset from Cloudinary).
+- **Delete**: Click the trash icon to permanently delete a story and clean up its associated Cloudinary asset.
 
 ---
 
-## 5. Cloudinary Integration & Media Performance
+## 3. What the Customer Will See
 
-- **Upload Limits** (`uploadStoryMedia` in `backend/src/middleware/upload.js`):
-  - Videos: `video/mp4`, `video/quicktime`, `video/webm`, `video/x-m4v` up to `50MB`.
-  - Images & Thumbnails: `image/jpeg`, `image/jpg`, `image/png`, `image/webp` up to `10MB` (enforced in controller for image uploads).
-- **Transformations**:
-  - Videos: `width: 720, crop: 'limit', quality: 'auto', fetch_format: 'auto', video_codec: 'auto'`.
-  - Auto-generated Video Poster: JPG frame at `start_offset: '0'`, `width: 720, crop: 'limit', quality: 'auto', fetch_format: 'auto'`.
-  - Images: `width: 900, crop: 'limit', quality: 'auto', fetch_format: 'auto'`.
-- **Storefront Playback**:
-  - Cards render lazy-loaded poster thumbnails (`<img loading="lazy" />`) instead of mounting multiple `<video>` elements.
-  - A single on-demand 9:16 `<video>` modal mounts only when a user clicks a video card, starts muted (`muted={isMuted}`), includes mute/unmute and close controls, and displays loading and error states.
+On the homepage, customers see the **“Worn, Loved & Shared”** section (*“Real stories, beautiful moments, and the people who make TANVO special.”*) styled in TANVO’s warm ivory (`#F9F5EE`), deep charcoal (`#0D0B0A`), muted gold (`#C9A84C`), and burgundy (`#780000`) palette.
 
----
+### Card Types Displayed
+1. **Customer Video Cards (9:16 Vertical Portrait)**
+   - Displays a lazy-loaded high-resolution poster thumbnail with a subtle play button overlay—videos never autoplay audio or download heavy video streams on initial page load.
+   - Shows the customer’s name and/or `@instagramHandle`, short caption, and a direct link to the linked TANVO product (`/product/:id`).
+   - Tapping a video opens a focused **9:16 Video Playback Modal** with a loading indicator, play/pause controls, and an explicit **Mute / Unmute** toggle.
+2. **Customer Photograph Cards (9:16 Portrait)**
+   - Editorial full-bleed photograph with a subtle bottom gradient, customer attribution, testimonial caption, and linked product link.
+3. **Verified Website Product Review Cards**
+   - Automatically integrates genuine, admin-approved `Review` records from the database (without duplicating reviews already linked to a story).
+   - Displays the 5-star rating in muted gold, the customer’s review quote, customer name, product thumbnail/link, and a **Verified** badge **only** when `isVerifiedPurchase` is true in the database.
 
-## 6. Storefront Carousel & Accessibility (`CustomerStories.tsx`)
-
-- **Editorial Styling**: Uses TANVO's palette (`#F9F5EE`, `#0D0B0A`, `#C9A84C`, `#780000`) with serif headings and understated sans-serif metadata.
-- **Motion & Interaction**:
-  - Continuous horizontal drift via `requestAnimationFrame` on `scrollLeft`.
-  - Automatically pauses on desktop hover (`onMouseEnter`), keyboard focus (`onFocus`), touch/pointer interaction, active video modal, or `prefers-reduced-motion` (`useReducedMotion()`).
-  - Visible **Pause / Play** button (`aria-pressed`) and **Previous / Next** buttons, plus `ArrowLeft` / `ArrowRight` keyboard navigation.
-  - Mobile uses horizontal scroll-snap (`w-[72vw] sm:w-[44vw]`) so the next card peeks into view without causing page-level horizontal overflow (`overflow-x-hidden`).
-
----
-
-## 7. Verification Performed
-
-- **Backend syntax verification**: `node --check` passed with exit code `0` on `CustomerStory.js`, `customerStoryController.js`, `customerStoryRoutes.js`, `upload.js`, and `server.js`.
-- **Frontend TypeScript verification**: `npx tsc --noEmit` reported zero errors in `CustomerStories.tsx`, `AdminCustomerStories.tsx`, `Admin.tsx`, `App.tsx`, and `Home.tsx`.
-- **Frontend production build**: `npm run build` in `frontend/` completed with exit code `0`.
+### Gallery & Carousel Behaviour
+- **Continuous Editorial Drift**: The horizontal gallery moves gently and continuously on desktop and mobile, looping seamlessly when 3 or more stories are present.
+- **User Control & Pause Triggers**:
+  - **Visible Pause / Play button** and **Previous / Next** buttons above the gallery.
+  - Automatically pauses when a user **hovers** over the gallery on desktop, **focuses** inside it via keyboard, **touches/swipes** on mobile, or opens a video modal.
+  - Respects `prefers-reduced-motion` (disables automatic scrolling and hover zoom).
+- **Mobile Experience**:
+  - Touch-friendly horizontal scroll-snap (`72vw` card width on small phones, `44vw` on larger phones/tablets) so a portion of the next card peeks into view, inviting natural swiping without causing page-level horizontal overflow.
 
 ---
 
-## 8. Deployment & Operational Notes
+## 4. Technical Reference
 
-- Ensure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` are configured in the backend environment before uploading media.
-- The storefront section intentionally returns `null` when zero published stories and zero approved reviews exist, avoiding hardcoded placeholder testimonials in production.
+### Files Created
+| Layer | File | Purpose |
+| :--- | :--- | :--- |
+| Backend Model | `backend/src/models/CustomerStory.js` | Mongoose schema + pre-save consent guard |
+| Backend Controller | `backend/src/controllers/customerStoryController.js` | Public & admin handlers, Cloudinary optimization & cleanup |
+| Backend Routes | `backend/src/routes/customerStoryRoutes.js` | Public and admin-protected Express routers |
+| Admin UI | `frontend/pages/admin/AdminCustomerStories.tsx` | Full CRUD, upload, consent, filter, and reorder UI |
+| Storefront UI | `frontend/pages/sections/CustomerStories.tsx` | Horizontal editorial gallery & 9:16 video modal |
+
+### Files Modified
+| Layer | File | Change |
+| :--- | :--- | :--- |
+| Upload Middleware | `backend/src/middleware/upload.js` | Added `uploadStoryMedia` (50MB video / 10MB image) & `handleStoryUploadError` |
+| Backend Server | `backend/src/server.js` | Mounted `/api/customer-stories` & `/api/admin/customer-stories`; enabled `PATCH` in CORS |
+| Admin Shell | `frontend/pages/Admin.tsx` | Added **Customer Stories** sidebar navigation link |
+| Router | `frontend/App.tsx` | Registered `/admin/customer-stories` route |
+| Homepage | `frontend/pages/Home.tsx` | Integrated `<CustomerStories />` section |
+
+### API Endpoints
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/customer-stories` | Public | Returns published, consented stories (excluding internal consent/Cloudinary fields) + approved website reviews |
+| `GET` | `/api/admin/customer-stories` | Admin | Paginated list with `source`, `contentType`, `isPublished`, and `consentGranted` filters |
+| `POST` | `/api/admin/customer-stories` | Admin | Create story with `multipart/form-data` Cloudinary upload |
+| `PUT` | `/api/admin/customer-stories/:id` | Admin | Update story fields or replace media |
+| `PATCH` | `/api/admin/customer-stories/:id/publish` | Admin | Publish/unpublish toggle (enforces recorded consent) |
+| `PUT` | `/api/admin/customer-stories/reorder` | Admin | Batch update `displayOrder` |
+| `DELETE` | `/api/admin/customer-stories/:id` | Admin | Delete story and remove associated Cloudinary asset |
