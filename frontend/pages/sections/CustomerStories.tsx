@@ -7,11 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Star,
-  Volume2,
-  VolumeX,
-  X,
   CheckCircle2,
-  Loader2,
 } from 'lucide-react';
 import API from '../../services/api';
 
@@ -47,15 +43,8 @@ const CustomerStories: React.FC = () => {
   const [isFocused, setIsFocused] = useState(false);
   const [isInteracting, setIsInteracting] = useState(false);
 
-  // Active video modal state (single video instance on demand)
-  const [activeVideo, setActiveVideo] = useState<StorefrontStory | null>(null);
-  const [isMuted, setIsMuted] = useState(true);
-  const [videoLoading, setVideoLoading] = useState(true);
-  const [videoError, setVideoError] = useState(false);
-
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const scrollAccumulatorRef = useRef<number>(0);
-  const videoRef = useRef<HTMLVideoElement>(null);
   const interactionTimeoutRef = useRef<number | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
@@ -94,7 +83,6 @@ const CustomerStories: React.FC = () => {
       isHovering ||
       isFocused ||
       isInteracting ||
-      activeVideo ||
       shouldReduceMotion
     ) {
       return;
@@ -142,7 +130,6 @@ const CustomerStories: React.FC = () => {
     isHovering,
     isFocused,
     isInteracting,
-    activeVideo,
     shouldReduceMotion,
   ]);
 
@@ -191,27 +178,6 @@ const CustomerStories: React.FC = () => {
       e.preventDefault();
       scrollByCard('prev');
     }
-  };
-
-  const openVideoModal = (story: StorefrontStory) => {
-    setVideoLoading(true);
-    setVideoError(false);
-    setIsMuted(true); // Never autoplay audio
-    setActiveVideo(story);
-  };
-
-  const closeVideoModal = () => {
-    if (videoRef.current) {
-      videoRef.current.pause();
-    }
-    setActiveVideo(null);
-  };
-
-  const toggleMute = () => {
-    if (!videoRef.current) return;
-    const nextMuted = !isMuted;
-    videoRef.current.muted = nextMuted;
-    setIsMuted(nextMuted);
   };
 
   if (!loading && stories.length === 0) {
@@ -442,16 +408,6 @@ const CustomerStories: React.FC = () => {
                     className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-[#0D0B0A]/90 via-[#0D0B0A]/35 to-transparent"
                   />
 
-                  {/* Clickable overlay to focus/view a particular video (no play button clutter) */}
-                  {isDirectVideo && (
-                    <button
-                      type="button"
-                      onClick={() => openVideoModal(story)}
-                      aria-label={`View customer video${story.customerName ? ` by ${story.customerName}` : ''}`}
-                      className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]"
-                    />
-                  )}
-
                   {/* Card Footer Overlay */}
                   <div className="absolute inset-x-0 bottom-0 z-20 p-4 sm:p-5 text-left pointer-events-none">
                     {(story.customerName || story.instagramHandle) && (
@@ -491,73 +447,6 @@ const CustomerStories: React.FC = () => {
           </div>
         )}
       </div>
-
-      {/* Single On-Demand 9:16 Video Playback Modal */}
-      {activeVideo && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeVideo.customerName ? `Video by ${activeVideo.customerName}` : 'Customer story video'}
-          className="fixed inset-0 z-50 bg-[#0D0B0A]/85 flex items-center justify-center p-4"
-          onClick={closeVideoModal}
-        >
-          <div
-            className="relative w-full max-w-[360px] aspect-[9/16] rounded-xl overflow-hidden bg-[#0D0B0A] shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Top Controls */}
-            <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={toggleMute}
-                aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-                className="w-9 h-9 rounded-full bg-[#0D0B0A]/65 text-[#F9F5EE] flex items-center justify-center hover:bg-[#0D0B0A] transition-colors"
-              >
-                {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-              </button>
-              <button
-                type="button"
-                onClick={closeVideoModal}
-                aria-label="Close video"
-                className="w-9 h-9 rounded-full bg-[#0D0B0A]/65 text-[#F9F5EE] flex items-center justify-center hover:bg-[#0D0B0A] transition-colors"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            {videoLoading && !videoError && (
-              <div className="absolute inset-0 flex items-center justify-center bg-[#0D0B0A]/40 z-10 pointer-events-none">
-                <Loader2 className="animate-spin text-[#C9A84C]" size={28} />
-              </div>
-            )}
-
-            {videoError ? (
-              <div className="w-full h-full flex flex-col items-center justify-center text-center p-6 text-[#F9F5EE]">
-                <p className="font-serif text-lg mb-2">Unable to play video</p>
-                <p className="font-sans text-xs text-[#F9F5EE]/70">
-                  Please check your connection and try again.
-                </p>
-              </div>
-            ) : (
-              <video
-                ref={videoRef}
-                src={activeVideo.mediaUrl}
-                poster={activeVideo.thumbnailUrl}
-                muted={isMuted}
-                controls
-                autoPlay
-                playsInline
-                onLoadedData={() => setVideoLoading(false)}
-                onError={() => {
-                  setVideoLoading(false);
-                  setVideoError(true);
-                }}
-                className="w-full h-full object-cover"
-              />
-            )}
-          </div>
-        </div>
-      )}
     </section>
   );
 };
