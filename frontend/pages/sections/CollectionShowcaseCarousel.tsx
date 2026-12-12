@@ -42,6 +42,9 @@ const COLLECTION_CARDS: CollectionCard[] = [
 const CollectionShowcaseCarousel: React.FC = () => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isInteracting, setIsInteracting] = useState(false);
+  const interactionTimeoutRef = useRef<number | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
   const handleScroll = useCallback(() => {
@@ -64,19 +67,64 @@ const CollectionShowcaseCarousel: React.FC = () => {
     return () => container.removeEventListener('scroll', handleScroll);
   }, [handleScroll]);
 
-  const scrollToSlide = (index: number) => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
+  const scrollToSlide = useCallback(
+    (index: number) => {
+      const container = scrollContainerRef.current;
+      if (!container) return;
 
-    const clampedIndex = Math.max(0, Math.min(index, COLLECTION_CARDS.length - 1));
-    const targetScrollLeft =
-      clampedIndex === 0 ? 0 : container.scrollWidth - container.clientWidth;
+      const clampedIndex = Math.max(0, Math.min(index, COLLECTION_CARDS.length - 1));
+      const targetScrollLeft =
+        clampedIndex === 0 ? 0 : container.scrollWidth - container.clientWidth;
 
-    container.scrollTo({
-      left: targetScrollLeft,
-      behavior: shouldReduceMotion ? 'auto' : 'smooth',
-    });
-    setActiveIndex(clampedIndex);
+      container.scrollTo({
+        left: targetScrollLeft,
+        behavior: shouldReduceMotion ? 'auto' : 'smooth',
+      });
+      setActiveIndex(clampedIndex);
+    },
+    [shouldReduceMotion]
+  );
+
+  // Auto-swipe on mobile only; pauses on user interaction, manual pause, or reduced motion
+  useEffect(() => {
+    if (isPaused || isInteracting || shouldReduceMotion) return;
+
+    const mediaQuery = window.matchMedia('(max-width: 767px)');
+    if (!mediaQuery.matches) return;
+
+    const intervalId = window.setInterval(() => {
+      setActiveIndex((prev) => {
+        const next = (prev + 1) % COLLECTION_CARDS.length;
+        scrollToSlide(next);
+        return next;
+      });
+    }, 4500);
+
+    return () => window.clearInterval(intervalId);
+  }, [isPaused, isInteracting, shouldReduceMotion, scrollToSlide]);
+
+  useEffect(() => {
+    return () => {
+      if (interactionTimeoutRef.current) {
+        window.clearTimeout(interactionTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const handleInteractionStart = () => {
+    if (interactionTimeoutRef.current) {
+      window.clearTimeout(interactionTimeoutRef.current);
+    }
+    setIsInteracting(true);
+  };
+
+  const handleInteractionEnd = () => {
+    if (interactionTimeoutRef.current) {
+      window.clearTimeout(interactionTimeoutRef.current);
+    }
+    interactionTimeoutRef.current = window.setTimeout(() => {
+      setIsInteracting(false);
+    }, 3000);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -121,6 +169,15 @@ const CollectionShowcaseCarousel: React.FC = () => {
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
+                onClick={() => setIsPaused((prev) => !prev)}
+                aria-label={isPaused ? 'Resume auto-swipe' : 'Pause auto-swipe'}
+                aria-pressed={isPaused}
+                className="w-8 h-8 flex items-center justify-center border border-[#0D0B0A]/20 text-[#0D0B0A] text-[10px] transition-colors hover:border-[#C9A84C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]"
+              >
+                {isPaused ? '▶' : '❚❚'}
+              </button>
+              <button
+                type="button"
                 onClick={() => scrollToSlide(activeIndex - 1)}
                 disabled={activeIndex === 0}
                 aria-label="Previous collection"
@@ -145,6 +202,10 @@ const CollectionShowcaseCarousel: React.FC = () => {
         <div
           ref={scrollContainerRef}
           onKeyDown={handleKeyDown}
+          onTouchStart={handleInteractionStart}
+          onTouchEnd={handleInteractionEnd}
+          onPointerDown={handleInteractionStart}
+          onPointerUp={handleInteractionEnd}
           tabIndex={0}
           role="region"
           aria-roledescription="carousel"
