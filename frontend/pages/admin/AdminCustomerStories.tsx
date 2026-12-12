@@ -585,10 +585,10 @@ Team TANVO`;
         </div>
       )}
 
-      {/* Create / Edit Modal — Mobile-responsive */}
+      {/* Create / Edit Modal — Mobile-responsive above admin bottom bar */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white rounded-t-xl sm:rounded max-w-2xl w-full max-h-[92vh] sm:max-h-[90vh] flex flex-col shadow-xl">
+        <div className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-white rounded-xl sm:rounded max-w-2xl w-full max-h-[85dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between border-b border-stone-200 px-4 sm:px-6 py-3.5 flex-shrink-0">
               <h2 className="text-lg sm:text-xl font-serif text-[#173B45]">
                 {editingStory ? 'Edit Customer Story' : 'Add Customer Story'}
@@ -611,7 +611,7 @@ Team TANVO`;
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form id="customer-story-form" onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-medium text-stone-700 mb-1">
@@ -868,28 +868,31 @@ Team TANVO`;
                 </label>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-stone-200">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-xs font-medium text-stone-600 hover:text-stone-900"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#B43F3F] text-white text-xs font-semibold uppercase tracking-wider rounded hover:bg-[#93272a] disabled:opacity-60"
-                >
-                  {submitting && <Loader2 size={14} className="animate-spin" />}
-                  {submitting
-                    ? 'Uploading & Saving...'
-                    : editingStory
-                    ? 'Save Changes'
-                    : 'Create Story'}
-                </button>
-              </div>
             </form>
+            </div>
+
+            {/* Sticky Footer — always visible on mobile */}
+            <div className="flex items-center justify-end gap-3 px-4 sm:px-6 py-3.5 border-t border-stone-200 bg-white flex-shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="px-4 py-2 text-xs font-medium text-stone-600 hover:text-stone-900"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="customer-story-form"
+                disabled={submitting}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#B43F3F] text-white text-xs font-semibold uppercase tracking-wider rounded hover:bg-[#93272a] disabled:opacity-60"
+              >
+                {submitting && <Loader2 size={14} className="animate-spin" />}
+                {submitting
+                  ? 'Uploading & Saving...'
+                  : editingStory
+                  ? 'Save Changes'
+                  : 'Create Story'}
+              </button>
             </div>
           </div>
         </div>
