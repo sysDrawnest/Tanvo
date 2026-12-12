@@ -440,18 +440,14 @@ const CustomerStories: React.FC = () => {
                     className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-[#0D0B0A]/90 via-[#0D0B0A]/35 to-transparent"
                   />
 
-                  {/* Video Play Trigger */}
-                  {isVideo && (
+                  {/* Clickable overlay to focus/view a particular video (no play button clutter) */}
+                  {isDirectVideo && (
                     <button
                       type="button"
                       onClick={() => openVideoModal(story)}
-                      aria-label={`Play customer video${story.customerName ? ` by ${story.customerName}` : ''}`}
-                      className="absolute inset-0 z-10 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]"
-                    >
-                      <span className="w-12 h-12 rounded-full bg-[#F9F5EE]/90 text-[#0D0B0A] flex items-center justify-center shadow-md transition-transform duration-300 group-hover:scale-105">
-                        <Play size={18} className="ml-0.5" fill="currentColor" />
-                      </span>
-                    </button>
+                      aria-label={`View customer video${story.customerName ? ` by ${story.customerName}` : ''}`}
+                      className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]"
+                    />
                   )}
 
                   {/* Card Footer Overlay */}
