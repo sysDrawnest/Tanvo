@@ -54,6 +54,7 @@ const CustomerStories: React.FC = () => {
   const [videoError, setVideoError] = useState(false);
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const scrollAccumulatorRef = useRef<number>(0);
   const videoRef = useRef<HTMLVideoElement>(null);
   const interactionTimeoutRef = useRef<number | null>(null);
   const shouldReduceMotion = useReducedMotion();
@@ -101,24 +102,30 @@ const CustomerStories: React.FC = () => {
 
     let animationFrameId: number;
     let lastTime = performance.now();
-    const speedPxPerMs = 0.04; // Subtle, unhurried editorial drift
+    const speedPxPerMs = 0.05; // ~50px per second smooth editorial drift
 
     const tick = (now: number) => {
       const container = scrollContainerRef.current;
       if (container) {
-        const delta = now - lastTime;
+        const delta = Math.min(now - lastTime, 50);
         lastTime = now;
-        container.scrollLeft += delta * speedPxPerMs;
+        scrollAccumulatorRef.current += delta * speedPxPerMs;
 
-        if (shouldLoop) {
-          const halfScroll = container.scrollWidth / 2;
-          if (container.scrollLeft >= halfScroll) {
-            container.scrollLeft -= halfScroll;
-          }
-        } else {
-          const maxScroll = container.scrollWidth - container.clientWidth;
-          if (maxScroll > 0 && container.scrollLeft >= maxScroll - 1) {
-            container.scrollLeft = 0;
+        if (scrollAccumulatorRef.current >= 1) {
+          const step = Math.floor(scrollAccumulatorRef.current);
+          scrollAccumulatorRef.current -= step;
+          container.scrollLeft += step;
+
+          if (shouldLoop) {
+            const halfScroll = container.scrollWidth / 2;
+            if (container.scrollLeft >= halfScroll) {
+              container.scrollLeft -= halfScroll;
+            }
+          } else {
+            const maxScroll = container.scrollWidth - container.clientWidth;
+            if (maxScroll > 0 && container.scrollLeft >= maxScroll - 1) {
+              container.scrollLeft = 0;
+            }
           }
         }
       }
@@ -375,13 +382,33 @@ const CustomerStories: React.FC = () => {
               // Video or Photograph Card (9:16 editorial portrait)
               const isVideo = story.contentType === 'video';
               const posterSrc = story.thumbnailUrl || story.mediaUrl;
+              const isDirectVideo =
+                isVideo &&
+                Boolean(story.mediaUrl) &&
+                !story.mediaUrl.includes('instagram.com/reel') &&
+                !story.mediaUrl.includes('instagram.com/p/');
 
               return (
                 <article
                   key={cardKey}
                   className="group relative flex-shrink-0 w-[72vw] sm:w-[44vw] md:w-[270px] lg:w-[290px] aspect-[9/16] snap-start rounded-xl overflow-hidden bg-[#0D0B0A]"
                 >
-                  {posterSrc ? (
+                  {isDirectVideo ? (
+                    <video
+                      src={story.mediaUrl}
+                      poster={story.thumbnailUrl || undefined}
+                      muted
+                      autoPlay
+                      loop
+                      playsInline
+                      preload="metadata"
+                      className={`w-full h-full object-cover ${
+                        shouldReduceMotion
+                          ? ''
+                          : 'transition-transform duration-700 ease-out group-hover:scale-[1.03]'
+                      }`}
+                    />
+                  ) : posterSrc && !posterSrc.includes('instagram.com/') ? (
                     <img
                       src={posterSrc}
                       alt={
@@ -397,7 +424,14 @@ const CustomerStories: React.FC = () => {
                       }`}
                     />
                   ) : (
-                    <div className="w-full h-full bg-[#1C1815]" />
+                    <div className="w-full h-full bg-[#1C1815] flex flex-col items-center justify-center p-6 text-center">
+                      <span className="font-sans text-[10px] tracking-[0.25em] uppercase text-[#C9A84C] mb-2">
+                        Instagram Reel
+                      </span>
+                      <p className="font-sans text-xs text-[#F9F5EE]/70">
+                        Upload the MP4 file in Admin to play directly here.
+                      </p>
+                    </div>
                   )}
 
                   {/* Subtle bottom gradient for text legibility */}
