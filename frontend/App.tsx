@@ -44,6 +44,7 @@ import AdminOrders from './pages/admin/AdminOrders';
 import AdminOrderDetails from './pages/admin/AdminOrderDetails';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminReviews from './pages/admin/AdminReviews';
+import AdminCustomerStories from './pages/admin/AdminCustomerStories';
 import AdminSettings from './pages/admin/AdminSettings';
 import Billing from './pages/admin/Billing';
 import AdminWhatsAppOrders from './pages/admin/AdminWhatsAppOrders';
@@ -164,6 +165,7 @@ const AppContent: React.FC = () => {
             <Route path="orders/:id" element={<AdminOrderDetails />} />
             <Route path="users" element={<AdminUsers />} />
             <Route path="reviews" element={<AdminReviews />} />
+            <Route path="customer-stories" element={<AdminCustomerStories />} />
             <Route path="billing" element={<Billing />} />
             <Route path="whatsapp-orders" element={<AdminWhatsAppOrders />} />
             <Route path="wa-customers" element={<AdminWACustomers />} />

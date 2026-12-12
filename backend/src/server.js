@@ -22,6 +22,10 @@ import supportRoutes from './routes/supportRoutes.js';
 import collectionRoutes from './routes/collectionRoutes.js';
 import paymentRoutes from './routes/paymentRoutes.js';
 import whatsappOrderRoutes from './routes/whatsappOrderRoutes.js';
+import {
+  publicCustomerStoryRouter,
+  adminCustomerStoryRouter,
+} from './routes/customerStoryRoutes.js';
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -62,7 +66,7 @@ app.use(cors({
     callback(new Error(`CORS policy: Origin ${origin} not allowed`));
   },
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
 }));
 
@@ -112,6 +116,8 @@ app.use('/api/payments', paymentRoutes);
 app.use('/api/webhooks', webhookRoutes);
 app.use('/api/support', supportRoutes);
 app.use('/api/admin/whatsapp-orders', whatsappOrderRoutes);
+app.use('/api/customer-stories', publicCustomerStoryRouter);
+app.use('/api/admin/customer-stories', adminCustomerStoryRouter);
 
 
 // Health check

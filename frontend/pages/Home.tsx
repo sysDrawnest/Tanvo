@@ -23,6 +23,7 @@ import BrandStorySection from './sections/BrandStorySection';
 import CollectionShowcaseCarousel from './sections/CollectionShowcaseCarousel';
 import VideoBanner from './sections/VideoBanner';
 import LittleTraditions from './sections/LittleTraditions';
+import CustomerStories from './sections/CustomerStories';
 
 const Home: React.FC = () => {
   const [newArrivals, setNewArrivals] = useState<any[]>([]);
@@ -105,6 +106,7 @@ const Home: React.FC = () => {
         <WhyChooseUs />
         <TrustSignals />
         <BrandStorySection />
+        <CustomerStories />
 
         <WhatsAppOrder />
         

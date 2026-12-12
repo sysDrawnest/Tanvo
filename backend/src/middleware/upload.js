@@ -158,3 +158,55 @@ export const handleUploadError = (err, req, res, next) => {
   }
   next();
 };
+
+// Story media upload (supports images up to 10MB and videos up to 50MB)
+const storyFileFilter = (req, file, cb) => {
+  const allowedImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+  const allowedVideoTypes = ['video/mp4', 'video/quicktime', 'video/webm', 'video/x-m4v'];
+
+  if (file.fieldname === 'thumbnail') {
+    if (allowedImageTypes.includes(file.mimetype)) {
+      return cb(null, true);
+    }
+    return cb(new Error('Thumbnail must be a JPEG, PNG, or WebP image.'), false);
+  }
+
+  if (allowedImageTypes.includes(file.mimetype) || allowedVideoTypes.includes(file.mimetype)) {
+    return cb(null, true);
+  }
+
+  cb(new Error('Unsupported file format. Upload MP4/MOV/WebM videos or JPEG/PNG/WebP images.'), false);
+};
+
+export const uploadStoryMedia = multer({
+  storage: memoryStorage,
+  fileFilter: storyFileFilter,
+  limits: {
+    fileSize: 50 * 1024 * 1024, // 50MB max for short vertical videos
+    files: 2 // media + optional thumbnail
+  }
+});
+
+export const handleStoryUploadError = (err, req, res, next) => {
+  if (err instanceof multer.MulterError) {
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      return res.status(400).json({
+        success: false,
+        message: 'File too large. Maximum size is 50MB for videos and 10MB for images.'
+      });
+    }
+    if (err.code === 'LIMIT_FILE_COUNT') {
+      return res.status(400).json({
+        success: false,
+        message: 'Too many files. Upload at most 1 media file and 1 thumbnail.'
+      });
+    }
+  }
+  if (err) {
+    return res.status(400).json({
+      success: false,
+      message: err.message
+    });
+  }
+  next();
+};

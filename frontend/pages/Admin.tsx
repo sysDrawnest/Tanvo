@@ -20,7 +20,8 @@ import {
   Upload,
   History,
   Download,
-  List
+  List,
+  Film
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { Navigate, Link, Outlet, useLocation } from "react-router-dom";
@@ -91,6 +92,7 @@ const Admin: React.FC = () => {
     { label: 'WhatsApp',  icon: <MessageCircle size={20} />, path: '/admin/whatsapp-orders' },
     { label: 'Customers', icon: <Users size={20} />,         path: '/admin/users' },
     { label: 'Reviews',   icon: <Star size={20} />,          path: '/admin/reviews' },
+    { label: 'Customer Stories', icon: <Film size={20} />,   path: '/admin/customer-stories' },
     { label: 'Billing',   icon: <Receipt size={20} />,       path: '/admin/billing' },
     { label: 'Settings',  icon: <Settings size={20} />,      path: '/admin/settings' },
   ];
