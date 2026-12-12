@@ -16,6 +16,10 @@ import {
   ArrowDown,
   Loader2,
   Play,
+  Copy,
+  Check,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import API from '../../services/api';
 
@@ -83,6 +87,28 @@ const AdminCustomerStories: React.FC = () => {
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [mediaPreview, setMediaPreview] = useState<string>('');
   const [previewStory, setPreviewStory] = useState<CustomerStory | null>(null);
+  const [showJourneyGuide, setShowJourneyGuide] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const FOLLOW_UP_EMAIL = `Hello!
+
+Thank you for bringing TANVO into your wardrobe!
+
+We'd love to know how you liked your purchase. If you have a moment, please leave a review on our website or share your experience on social media.
+
+If possible, we'd also love to see a few pictures or a short video of you with your new purchase. Your feedback helps us understand our customers better and show others the joy of wearing TANVO.
+
+With your permission, we may feature your review, photos or videos on TANVO's official platforms.
+
+Thank you for being a part of our journey!
+
+Team TANVO`;
+
+  const handleCopyEmail = () => {
+    navigator.clipboard.writeText(FOLLOW_UP_EMAIL);
+    setCopiedEmail(true);
+    setTimeout(() => setCopiedEmail(false), 2000);
+  };
 
   const fetchStories = useCallback(async () => {
     try {
@@ -294,6 +320,80 @@ const AdminCustomerStories: React.FC = () => {
           <Plus size={16} />
           Add Customer Story
         </button>
+      </div>
+
+      {/* TANVO Customer Journey & Follow-Up Email Guide */}
+      <div className="bg-[#F9F5EE] border border-[#C9A84C]/30 rounded overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowJourneyGuide((prev) => !prev)}
+          className="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-[#F4EDE0]/60 transition-colors"
+        >
+          <div>
+            <h2 className="text-sm font-serif font-semibold text-[#173B45]">
+              TANVO Customer Journey &amp; Follow-up Email Template
+            </h2>
+            <p className="text-xs text-stone-500">
+              Workflow for collecting reviews, photos, videos, and promotional permission
+            </p>
+          </div>
+          {showJourneyGuide ? <ChevronUp size={18} className="text-stone-500" /> : <ChevronDown size={18} className="text-stone-500" />}
+        </button>
+
+        {showJourneyGuide && (
+          <div className="px-5 pb-5 pt-2 border-t border-[#C9A84C]/20 grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* 5-Step Journey */}
+            <div className="space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#780000]">
+                TANVO Customer Journey
+              </h3>
+              <ol className="space-y-2.5 text-xs text-stone-700">
+                <li>
+                  <span className="font-semibold text-stone-900">1. Customer purchases a saree</span>
+                  <p className="text-stone-500">Order is delivered successfully. If they put review then its perfect.</p>
+                </li>
+                <li>
+                  <span className="font-semibold text-stone-900">2. TANVO sends a follow-up email</span>
+                  <p className="text-stone-500">Thank them and invite them to review their purchase.</p>
+                </li>
+                <li>
+                  <span className="font-semibold text-stone-900">3. Customer shares a review or photograph</span>
+                  <p className="text-stone-500">Make sharing photographs and videos optional.</p>
+                </li>
+                <li>
+                  <span className="font-semibold text-stone-900">4. TANVO requests promotional permission</span>
+                  <p className="text-stone-500">Ask whether the customer is happy for TANVO to feature their content.</p>
+                </li>
+                <li>
+                  <span className="font-semibold text-stone-900">5. Content gets featured</span>
+                  <p className="text-stone-500">Approved content appears on the website, Instagram or promotional displays.</p>
+                </li>
+              </ol>
+            </div>
+
+            {/* Follow-up Email Template */}
+            <div className="bg-white border border-stone-200 rounded p-4 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between mb-2.5">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#173B45]">
+                    Follow-up Email Template
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium border border-stone-300 rounded hover:bg-stone-50 text-stone-700"
+                  >
+                    {copiedEmail ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
+                    {copiedEmail ? 'Copied' : 'Copy Email'}
+                  </button>
+                </div>
+                <pre className="whitespace-pre-wrap font-sans text-xs text-stone-700 leading-relaxed">
+                  {FOLLOW_UP_EMAIL}
+                </pre>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Filters */}
