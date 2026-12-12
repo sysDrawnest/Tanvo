@@ -113,3 +113,66 @@ On the homepage, customers see the **“Worn, Loved & Shared”** section (*“R
 | `PATCH` | `/api/admin/customer-stories/:id/publish` | Admin | Publish/unpublish toggle (enforces recorded consent) |
 | `PUT` | `/api/admin/customer-stories/reorder` | Admin | Batch update `displayOrder` |
 | `DELETE` | `/api/admin/customer-stories/:id` | Admin | Delete story and remove associated Cloudinary asset |
+
+---
+
+## 5. Admin User Manual & Quick-Start Guide
+
+*This section is a practical handbook for the TANVO team managing **Customer Stories** in the Admin Dashboard.*
+
+### Before You Upload: Quick Checklist
+1. **Check File Format & Size**:
+   - **Videos**: Vertical `9:16` format (portrait phone video/reel), `.mp4`, `.mov`, or `.webm`, **max 50 MB**, ideally **10–20 seconds** long.
+   - **Photographs**: Clear portrait or vertical photo, `.jpg`, `.png`, or `.webp`, **max 10 MB**.
+2. **Confirm Customer Permission (Mandatory)**:
+   - Never publish a WhatsApp video or Instagram post just because TANVO was tagged.
+   - Ask the customer for permission (e.g., via WhatsApp reply or Instagram DM) and note the **date** and **channel** they agreed.
+
+---
+
+### Step-by-Step: Adding a New Story
+
+1. **Open Customer Stories**:
+   - Log in to **Admin Dashboard** → click **Customer Stories** in the left sidebar.
+2. **Click “Add Customer Story”**:
+   - Select **Content Type**:
+     - Choose **Vertical Video (9:16)** for customer reels or WhatsApp video testimonials.
+     - Choose **Customer Photograph** for still customer photos.
+     - Choose **Curated Review** for text-only or review-focused highlights.
+   - Select **Source**: Pick where the content came from (`WhatsApp`, `Instagram`, `Admin Upload`, or `Website`).
+3. **Upload the File**:
+   - Click **Choose media file...** and select your video or photo.
+   - Wait a moment to confirm the preview looks right.
+   - *(Optional for Videos)*: Upload a custom **Poster Thumbnail** image if you want a specific cover frame; otherwise, Cloudinary automatically creates one from the start of the video.
+4. **Fill in Customer & Product Info**:
+   - **Customer Display Name**: Enter the customer’s name (e.g., `Ananya Mishra`).
+   - **Instagram Handle**: Enter only the handle without `@` (e.g., `ananya.drapes`) if the customer approved credit.
+   - **Caption / Testimonial**: Write a short, warm quote or moment description (under 500 characters).
+   - **Link to TANVO Product**: Select the exact saree/outfit from the dropdown so shoppers can click straight to that product page.
+   - **Display Order**: Leave as-is or enter `0`, `1`, `2`... (`0` appears first).
+5. **Record Consent**:
+   - Tick **Customer Consent Granted**.
+   - Choose the **Consent Method** (`WhatsApp Message`, `Instagram DM`, `Email`, etc.) and **Consent Date**.
+6. **Save or Publish**:
+   - Tick **Publish to Storefront** if it is ready to go live immediately, or leave it unticked to save as a **Draft**.
+   - Tick **Featured Story** if you want this story prioritized at the front of the homepage gallery.
+   - Click **Create Story** and wait for the upload to finish.
+
+---
+
+### Day-to-Day Management
+
+- **Publishing a Draft**: Find the card marked **Draft**, make sure consent is recorded, and click **Publish**.
+- **Hiding a Live Story**: Click **Unpublish** on any **Published** card to remove it from the homepage immediately without deleting it.
+- **Changing the Order**: Click the **↑** or **↓** arrows at the bottom-left of any card to move it earlier or later in the gallery.
+- **Updating Text or Replacing Media**: Click the **Edit** (pencil) icon, make your changes, and click **Save Changes**.
+- **Deleting Permanently**: Click the **Delete** (trash) icon. This removes the story from the database and deletes the uploaded video/photo from Cloudinary.
+
+---
+
+### Best Practices & Troubleshooting
+
+- **Keep Captions Concise**: 1–2 short sentences look cleanest over vertical 9:16 cards on mobile screens.
+- **“Publish” Button Blocked or Error Shown?**: Check that **Customer Consent Granted** is ticked. The system will not allow publishing without recorded consent.
+- **Video Upload Taking Too Long?**: Compress videos over 30 MB before uploading (1080×1920 MP4 H.264 is ideal for fast mobile playback and quick uploads).
+- **Empty Homepage Section?**: The **“Worn, Loved & Shared”** section automatically stays hidden until at least one consented story is published or at least one website product review is approved.
