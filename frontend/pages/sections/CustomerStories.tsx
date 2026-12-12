@@ -39,54 +39,6 @@ interface StorefrontStory {
   isFeatured?: boolean;
 }
 
-const DEV_PREVIEW_STORIES: StorefrontStory[] = [
-  {
-    _id: 'preview-video-1',
-    contentType: 'video',
-    source: 'whatsapp',
-    customerName: 'Ananya M.',
-    instagramHandle: 'ananya.drapes',
-    caption: 'Wearing the Sambalpuri silk drape for my sister’s sangeet in Bhubaneswar.',
-    mediaUrl: '/Woman_wearing_silk_saree_2K_202607111256.jpeg',
-    thumbnailUrl: '/Woman_wearing_silk_saree_2K_202607111256.jpeg',
-    product: { _id: 'preview', name: 'Royal Sambalpuri Silk Saree' },
-  },
-  {
-    _id: 'preview-image-1',
-    contentType: 'image',
-    source: 'instagram',
-    customerName: 'Rohan & Meera',
-    instagramHandle: 'meera.handloom',
-    caption: 'Festive morning in our handwoven Odisha weaves.',
-    mediaUrl: '/Man wearing handloom kurta.jpeg',
-    thumbnailUrl: '/Man wearing handloom kurta.jpeg',
-    product: { _id: 'preview', name: 'Handloom Silk Kurta' },
-  },
-  {
-    _id: 'preview-review-1',
-    contentType: 'review',
-    source: 'website',
-    customerName: 'Priya Patnaik',
-    caption: 'The zari border and handspun silk texture feel heirloom-worthy. Received so many compliments.',
-    mediaUrl: '/Sambalpuri saree.png',
-    thumbnailUrl: '/Sambalpuri saree.png',
-    rating: 5,
-    isVerifiedPurchase: true,
-    product: { _id: 'preview', name: 'Heritage Ikat Silk Saree' },
-  },
-  {
-    _id: 'preview-image-2',
-    contentType: 'image',
-    source: 'admin',
-    customerName: 'Kavita S.',
-    instagramHandle: 'kavita.stories',
-    caption: 'Timeless craftsmanship that feels effortless all day.',
-    mediaUrl: '/Woman wearing saree in office.jpeg',
-    thumbnailUrl: '/Woman wearing saree in office.jpeg',
-    product: { _id: 'preview', name: 'Tussar Handloom Saree' },
-  },
-];
-
 const CustomerStories: React.FC = () => {
   const [stories, setStories] = useState<StorefrontStory[]>([]);
   const [loading, setLoading] = useState(true);
@@ -129,17 +81,14 @@ const CustomerStories: React.FC = () => {
     };
   }, []);
 
-  const isDevPreview = import.meta.env.DEV && !loading && stories.length === 0;
-  const displayStories = isDevPreview ? DEV_PREVIEW_STORIES : stories;
-
-  const shouldLoop = displayStories.length >= 3;
-  const renderedStories = shouldLoop ? [...displayStories, ...displayStories] : displayStories;
+  const shouldLoop = stories.length >= 3;
+  const renderedStories = shouldLoop ? [...stories, ...stories] : stories;
 
   // Continuous gentle horizontal scroll using requestAnimationFrame
   useEffect(() => {
     if (
       loading ||
-      displayStories.length < 2 ||
+      stories.length < 2 ||
       isUserPaused ||
       isHovering ||
       isFocused ||
@@ -180,7 +129,7 @@ const CustomerStories: React.FC = () => {
     return () => cancelAnimationFrame(animationFrameId);
   }, [
     loading,
-    displayStories.length,
+    stories.length,
     shouldLoop,
     isUserPaused,
     isHovering,
@@ -258,7 +207,7 @@ const CustomerStories: React.FC = () => {
     setIsMuted(nextMuted);
   };
 
-  if (!loading && displayStories.length === 0) {
+  if (!loading && stories.length === 0) {
     return null;
   }
 
@@ -283,15 +232,10 @@ const CustomerStories: React.FC = () => {
             <p className="font-sans text-xs sm:text-sm text-[#595550] italic mt-2.5 leading-relaxed">
               Real stories, beautiful moments, and the people who make TANVO special.
             </p>
-            {isDevPreview && (
-              <p className="font-sans text-[11px] text-[#780000] mt-2">
-                Preview Mode (local dev only) — Upload stories in Admin Dashboard &rarr; Customer Stories to replace these previews.
-              </p>
-            )}
           </div>
 
           {/* Accessible Controls: Pause/Play & Prev/Next */}
-          {displayStories.length > 1 && (
+          {stories.length > 1 && (
             <div className="flex items-center gap-2.5 self-start md:self-auto">
               <button
                 type="button"
@@ -357,11 +301,7 @@ const CustomerStories: React.FC = () => {
           >
             {renderedStories.map((story, idx) => {
               const cardKey = `${story._id}-${idx}`;
-              const productLink = story.product
-                ? story.product._id === 'preview'
-                  ? '/shop'
-                  : `/product/${story.product._id}`
-                : null;
+              const productLink = story.product ? `/product/${story.product._id}` : null;
 
               if (story.contentType === 'review') {
                 return (
@@ -559,13 +499,7 @@ const CustomerStories: React.FC = () => {
               </div>
             )}
 
-            {activeVideo._id.startsWith('preview-') ? (
-              <img
-                src={activeVideo.thumbnailUrl}
-                alt={activeVideo.customerName || 'Video story preview'}
-                className="w-full h-full object-cover"
-              />
-            ) : videoError ? (
+            {videoError ? (
               <div className="w-full h-full flex flex-col items-center justify-center text-center p-6 text-[#F9F5EE]">
                 <p className="font-serif text-lg mb-2">Unable to play video</p>
                 <p className="font-sans text-xs text-[#F9F5EE]/70">

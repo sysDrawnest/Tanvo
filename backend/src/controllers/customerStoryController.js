@@ -62,6 +62,25 @@ const destroyCloudinaryAsset = async (publicId, resourceType = 'image') => {
   }
 };
 
+const normalizeExternalMediaUrl = (rawUrl, contentType) => {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+
+  // Convert Google Drive share links to direct media URLs
+  const driveFileMatch = trimmed.match(/drive\.google\.com\/file\/d\/([^/]+)/i);
+  const driveOpenMatch = trimmed.match(/drive\.google\.com\/open\?id=([^&]+)/i);
+  const driveId = driveFileMatch?.[1] || driveOpenMatch?.[1];
+
+  if (driveId) {
+    return contentType === 'image'
+      ? `https://drive.google.com/uc?export=view&id=${driveId}`
+      : `https://drive.google.com/uc?export=download&id=${driveId}`;
+  }
+
+  return trimmed;
+};
+
 // @desc    Get published customer stories + genuine approved product reviews for storefront
 // @route   GET /api/customer-stories
 // @access  Public
@@ -276,16 +295,20 @@ export const createCustomerStory = async (req, res) => {
     const mediaFile = req.files?.media?.[0];
     const thumbnailFile = req.files?.thumbnail?.[0];
 
-    let mediaUrl = req.body.mediaUrl || '';
-    let thumbnailUrl = req.body.thumbnailUrl || '';
+    let mediaUrl = normalizeExternalMediaUrl(req.body.mediaUrl || '', contentType);
+    let thumbnailUrl = normalizeExternalMediaUrl(req.body.thumbnailUrl || '', 'image');
     let cloudinaryPublicId = '';
     let cloudinaryResourceType = '';
 
     if ((contentType === 'video' || contentType === 'image') && !mediaFile && !mediaUrl) {
       return res.status(400).json({
         success: false,
-        message: `Please upload a ${contentType} file.`,
+        message: `Please upload a ${contentType} file or provide a valid media URL.`,
       });
+    }
+
+    if (!mediaFile && mediaUrl && contentType === 'image' && !thumbnailUrl) {
+      thumbnailUrl = mediaUrl;
     }
 
     if (mediaFile) {
@@ -461,6 +484,24 @@ export const updateCustomerStory = async (req, res) => {
         resource_type: 'image',
       });
       story.thumbnailUrl = buildOptimizedImageUrl(thumbUpload.public_id, thumbUpload.secure_url);
+    } else if (!mediaFile && req.body.mediaUrl !== undefined) {
+      const nextMediaUrl = normalizeExternalMediaUrl(req.body.mediaUrl, story.contentType);
+      if (nextMediaUrl && nextMediaUrl !== story.mediaUrl) {
+        if (story.cloudinaryPublicId) {
+          await destroyCloudinaryAsset(story.cloudinaryPublicId, story.cloudinaryResourceType);
+          story.cloudinaryPublicId = '';
+          story.cloudinaryResourceType = '';
+        }
+        story.mediaUrl = nextMediaUrl;
+        if (story.contentType === 'image' && !req.body.thumbnailUrl) {
+          story.thumbnailUrl = nextMediaUrl;
+        }
+      }
+      if (req.body.thumbnailUrl !== undefined) {
+        story.thumbnailUrl = normalizeExternalMediaUrl(req.body.thumbnailUrl, 'image');
+      }
+    } else if (req.body.thumbnailUrl !== undefined) {
+      story.thumbnailUrl = normalizeExternalMediaUrl(req.body.thumbnailUrl, 'image');
     }
 
     await story.save();

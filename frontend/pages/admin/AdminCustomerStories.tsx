@@ -53,6 +53,8 @@ const INITIAL_FORM = {
   customerName: '',
   instagramHandle: '',
   caption: '',
+  mediaUrl: '',
+  thumbnailUrl: '',
   product: '',
   rating: '',
   consentGranted: false,
@@ -141,6 +143,8 @@ const AdminCustomerStories: React.FC = () => {
       customerName: story.customerName || '',
       instagramHandle: story.instagramHandle || '',
       caption: story.caption || '',
+      mediaUrl: story.mediaUrl || '',
+      thumbnailUrl: story.thumbnailUrl || '',
       product: story.product?._id || '',
       rating: story.rating ? String(story.rating) : '',
       consentGranted: story.consentGranted,
@@ -176,8 +180,13 @@ const AdminCustomerStories: React.FC = () => {
       return;
     }
 
-    if (!editingStory && (form.contentType === 'video' || form.contentType === 'image') && !mediaFile) {
-      setError(`Please upload a ${form.contentType} file.`);
+    if (
+      !editingStory &&
+      (form.contentType === 'video' || form.contentType === 'image') &&
+      !mediaFile &&
+      !form.mediaUrl.trim()
+    ) {
+      setError(`Please upload a ${form.contentType} file or paste a media URL.`);
       return;
     }
 
@@ -189,6 +198,12 @@ const AdminCustomerStories: React.FC = () => {
       formData.append('customerName', form.customerName);
       formData.append('instagramHandle', form.instagramHandle);
       formData.append('caption', form.caption);
+      if (!mediaFile && form.mediaUrl.trim()) {
+        formData.append('mediaUrl', form.mediaUrl.trim());
+      }
+      if (!thumbnailFile && form.thumbnailUrl.trim()) {
+        formData.append('thumbnailUrl', form.thumbnailUrl.trim());
+      }
       if (form.product) formData.append('product', form.product);
       if (form.rating) formData.append('rating', form.rating);
       formData.append('consentGranted', String(form.consentGranted));
@@ -661,6 +676,37 @@ const AdminCustomerStories: React.FC = () => {
                       />
                     </div>
                   )}
+
+                  {/* OR Paste External URL */}
+                  <div className="pt-2 border-t border-stone-200 space-y-2.5">
+                    <div>
+                      <label className="block text-xs font-medium text-stone-700 mb-1">
+                        Or Paste Media URL (Google Drive, Reel/Video URL, or Image URL)
+                      </label>
+                      <input
+                        type="url"
+                        value={form.mediaUrl}
+                        onChange={(e) => {
+                          setForm({ ...form, mediaUrl: e.target.value });
+                          if (!mediaFile) setMediaPreview(e.target.value);
+                        }}
+                        placeholder="https://drive.google.com/file/d/... or https://..."
+                        className="w-full px-3 py-2 border border-stone-300 rounded text-sm bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-stone-700 mb-1">
+                        Optional Poster / Thumbnail URL
+                      </label>
+                      <input
+                        type="url"
+                        value={form.thumbnailUrl}
+                        onChange={(e) => setForm({ ...form, thumbnailUrl: e.target.value })}
+                        placeholder="https://..."
+                        className="w-full px-3 py-2 border border-stone-300 rounded text-sm bg-white"
+                      />
+                    </div>
+                  </div>
 
                   {mediaPreview && (
                     <div className="mt-2">
