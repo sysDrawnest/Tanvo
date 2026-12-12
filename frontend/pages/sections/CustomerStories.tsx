@@ -82,7 +82,7 @@ const CustomerStories: React.FC = () => {
     };
   }, []);
 
-  const shouldLoop = stories.length >= 3;
+  const shouldLoop = stories.length >= 2;
   const renderedStories = shouldLoop ? [...stories, ...stories] : stories;
 
   // Continuous gentle horizontal scroll using requestAnimationFrame
@@ -304,7 +304,9 @@ const CustomerStories: React.FC = () => {
             onTouchEnd={handleInteractionEnd}
             onPointerDown={handleInteractionStart}
             onPointerUp={handleInteractionEnd}
-            className="flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory md:snap-none pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            className={`flex gap-4 sm:gap-6 overflow-x-auto pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
+              isUserPaused || isInteracting ? 'snap-x snap-mandatory md:snap-none' : ''
+            }`}
           >
             {renderedStories.map((story, idx) => {
               const cardKey = `${story._id}-${idx}`;
