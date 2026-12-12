@@ -18,8 +18,6 @@ import {
   Play,
   Copy,
   Check,
-  ChevronDown,
-  ChevronUp,
 } from 'lucide-react';
 import API from '../../services/api';
 
@@ -87,10 +85,9 @@ const AdminCustomerStories: React.FC = () => {
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [mediaPreview, setMediaPreview] = useState<string>('');
   const [previewStory, setPreviewStory] = useState<CustomerStory | null>(null);
-  const [showJourneyGuide, setShowJourneyGuide] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
-  const FOLLOW_UP_EMAIL = `Hello!
+  const followUpEmailText = `Hello!
 
 Thank you for bringing TANVO into your wardrobe!
 
@@ -105,7 +102,7 @@ Thank you for being a part of our journey!
 Team TANVO`;
 
   const handleCopyEmail = () => {
-    navigator.clipboard.writeText(FOLLOW_UP_EMAIL);
+    navigator.clipboard.writeText(followUpEmailText);
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2000);
   };
@@ -322,86 +319,12 @@ Team TANVO`;
         </button>
       </div>
 
-      {/* TANVO Customer Journey & Follow-Up Email Guide */}
-      <div className="bg-[#F9F5EE] border border-[#C9A84C]/30 rounded overflow-hidden">
-        <button
-          type="button"
-          onClick={() => setShowJourneyGuide((prev) => !prev)}
-          className="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-[#F4EDE0]/60 transition-colors"
-        >
-          <div>
-            <h2 className="text-sm font-serif font-semibold text-[#173B45]">
-              TANVO Customer Journey &amp; Follow-up Email Template
-            </h2>
-            <p className="text-xs text-stone-500">
-              Workflow for collecting reviews, photos, videos, and promotional permission
-            </p>
-          </div>
-          {showJourneyGuide ? <ChevronUp size={18} className="text-stone-500" /> : <ChevronDown size={18} className="text-stone-500" />}
-        </button>
-
-        {showJourneyGuide && (
-          <div className="px-5 pb-5 pt-2 border-t border-[#C9A84C]/20 grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* 5-Step Journey */}
-            <div className="space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#780000]">
-                TANVO Customer Journey
-              </h3>
-              <ol className="space-y-2.5 text-xs text-stone-700">
-                <li>
-                  <span className="font-semibold text-stone-900">1. Customer purchases a saree</span>
-                  <p className="text-stone-500">Order is delivered successfully. If they put review then its perfect.</p>
-                </li>
-                <li>
-                  <span className="font-semibold text-stone-900">2. TANVO sends a follow-up email</span>
-                  <p className="text-stone-500">Thank them and invite them to review their purchase.</p>
-                </li>
-                <li>
-                  <span className="font-semibold text-stone-900">3. Customer shares a review or photograph</span>
-                  <p className="text-stone-500">Make sharing photographs and videos optional.</p>
-                </li>
-                <li>
-                  <span className="font-semibold text-stone-900">4. TANVO requests promotional permission</span>
-                  <p className="text-stone-500">Ask whether the customer is happy for TANVO to feature their content.</p>
-                </li>
-                <li>
-                  <span className="font-semibold text-stone-900">5. Content gets featured</span>
-                  <p className="text-stone-500">Approved content appears on the website, Instagram or promotional displays.</p>
-                </li>
-              </ol>
-            </div>
-
-            {/* Follow-up Email Template */}
-            <div className="bg-white border border-stone-200 rounded p-4 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-2.5">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#173B45]">
-                    Follow-up Email Template
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={handleCopyEmail}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium border border-stone-300 rounded hover:bg-stone-50 text-stone-700"
-                  >
-                    {copiedEmail ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
-                    {copiedEmail ? 'Copied' : 'Copy Email'}
-                  </button>
-                </div>
-                <pre className="whitespace-pre-wrap font-sans text-xs text-stone-700 leading-relaxed">
-                  {FOLLOW_UP_EMAIL}
-                </pre>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
       {/* Filters */}
-      <div className="bg-white p-4 rounded border border-stone-200 flex flex-wrap items-center gap-3">
+      <div className="bg-white p-3 sm:p-4 rounded border border-stone-200 grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
         <select
           value={sourceFilter}
           onChange={(e) => setSourceFilter(e.target.value)}
-          className="px-3 py-2 border border-stone-200 rounded text-sm bg-white"
+          className="w-full sm:w-auto px-3 py-2 border border-stone-200 rounded text-sm bg-white"
           aria-label="Filter by source"
         >
           <option value="all">All Sources</option>
@@ -414,7 +337,7 @@ Team TANVO`;
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
-          className="px-3 py-2 border border-stone-200 rounded text-sm bg-white"
+          className="w-full sm:w-auto px-3 py-2 border border-stone-200 rounded text-sm bg-white"
           aria-label="Filter by content type"
         >
           <option value="all">All Types</option>
@@ -426,7 +349,7 @@ Team TANVO`;
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-2 border border-stone-200 rounded text-sm bg-white"
+          className="w-full sm:w-auto px-3 py-2 border border-stone-200 rounded text-sm bg-white"
           aria-label="Filter by status"
         >
           <option value="all">All Statuses</option>
@@ -662,22 +585,25 @@ Team TANVO`;
         </div>
       )}
 
-      {/* Create / Edit Modal */}
+      {/* Create / Edit Modal — Mobile-responsive */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-xl">
-            <div className="flex items-center justify-between border-b border-stone-200 pb-3">
-              <h2 className="text-xl font-serif text-[#173B45]">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white rounded-t-xl sm:rounded max-w-2xl w-full max-h-[92vh] sm:max-h-[90vh] flex flex-col shadow-xl">
+            <div className="flex items-center justify-between border-b border-stone-200 px-4 sm:px-6 py-3.5 flex-shrink-0">
+              <h2 className="text-lg sm:text-xl font-serif text-[#173B45]">
                 {editingStory ? 'Edit Customer Story' : 'Add Customer Story'}
               </h2>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1 text-stone-400 hover:text-stone-700"
+                className="p-1.5 text-stone-400 hover:text-stone-700"
+                aria-label="Close modal"
               >
                 <X size={20} />
               </button>
             </div>
+
+            <div className="overflow-y-auto p-4 sm:p-6 space-y-4 flex-1">
 
             {error && (
               <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded">
@@ -964,9 +890,85 @@ Team TANVO`;
                 </button>
               </div>
             </form>
+            </div>
           </div>
         </div>
       )}
+
+      {/* TANVO Customer Journey & Follow-Up Email Guide */}
+      <div className="bg-white border border-stone-200 rounded p-4 sm:p-6 space-y-6">
+        <div>
+          <h2 className="text-lg sm:text-xl font-serif text-[#173B45]">
+            TANVO Customer Journey
+          </h2>
+          <p className="text-xs text-stone-500 mt-1">
+            How customer stories are collected, approved, and featured on TANVO.
+          </p>
+        </div>
+
+        <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+          <li className="p-3.5 bg-[#F9F5EE] border border-[#C9A84C]/25 rounded space-y-1">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#B43F3F]">
+              1. Customer purchases a saree
+            </span>
+            <p className="text-xs text-stone-600 leading-relaxed">
+              Order is delivered successfully. If they put a review then it&apos;s perfect.
+            </p>
+          </li>
+          <li className="p-3.5 bg-[#F9F5EE] border border-[#C9A84C]/25 rounded space-y-1">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#B43F3F]">
+              2. TANVO sends a follow-up email
+            </span>
+            <p className="text-xs text-stone-600 leading-relaxed">
+              Thank them and invite them to review their purchase.
+            </p>
+          </li>
+          <li className="p-3.5 bg-[#F9F5EE] border border-[#C9A84C]/25 rounded space-y-1">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#B43F3F]">
+              3. Customer shares a review or photograph
+            </span>
+            <p className="text-xs text-stone-600 leading-relaxed">
+              Make sharing photographs and videos optional.
+            </p>
+          </li>
+          <li className="p-3.5 bg-[#F9F5EE] border border-[#C9A84C]/25 rounded space-y-1">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#B43F3F]">
+              4. TANVO requests promotional permission
+            </span>
+            <p className="text-xs text-stone-600 leading-relaxed">
+              Ask whether the customer is happy for TANVO to feature their content.
+            </p>
+          </li>
+          <li className="p-3.5 bg-[#F9F5EE] border border-[#C9A84C]/25 rounded space-y-1">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#B43F3F]">
+              5. Content gets featured
+            </span>
+            <p className="text-xs text-stone-600 leading-relaxed">
+              Approved content appears on the website, Instagram or promotional displays.
+            </p>
+          </li>
+        </ol>
+
+        {/* Follow-Up Email Template */}
+        <div className="border-t border-stone-200 pt-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-[#173B45]">
+              Follow-Up Email Template
+            </h3>
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-stone-300 rounded hover:bg-stone-50 text-stone-700"
+            >
+              {copiedEmail ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
+              {copiedEmail ? 'Copied!' : 'Copy Email'}
+            </button>
+          </div>
+          <pre className="whitespace-pre-wrap font-sans text-xs text-stone-700 bg-stone-50 border border-stone-200 rounded p-4 leading-relaxed">
+            {followUpEmailText}
+          </pre>
+        </div>
+      </div>
     </div>
   );
 };
