@@ -1,16 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Star,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Pause,
-  Play,
-  Upload,
-  X,
-  Loader2,
-} from 'lucide-react';
+import { Star, CheckCircle2, Upload, X, Loader2 } from 'lucide-react';
 import API from '../services/api';
 
 interface LinkedProduct {
@@ -37,9 +27,8 @@ const TheTanvoFamily: React.FC = () => {
   const [stories, setStories] = useState<FamilyStory[]>([]);
   const [products, setProducts] = useState<LinkedProduct[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isPaused, setIsPaused] = useState(false);
 
-  // Submission modal state
+  // Welcoming story-sharing modal state
   const [isSubmitOpen, setIsSubmitOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
@@ -53,8 +42,6 @@ const TheTanvoFamily: React.FC = () => {
     product: '',
     consentGranted: false,
   });
-
-  const videoTrackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -77,26 +64,13 @@ const TheTanvoFamily: React.FC = () => {
     fetchData();
   }, []);
 
-  const videos = stories.filter(
-    (s) =>
-      s.contentType === 'video' &&
-      Boolean(s.mediaUrl) &&
-      !s.mediaUrl.includes('instagram.com/')
-  );
-  const photos = stories.filter(
-    (s) =>
-      s.contentType === 'image' &&
-      Boolean(s.mediaUrl) &&
-      !s.mediaUrl.includes('instagram.com/')
-  );
-  const reviews = stories.filter((s) => s.contentType === 'review' && Boolean(s.caption));
+  const validStories = stories.filter((s) => {
+    if (s.contentType === 'review') return Boolean(s.caption);
+    return Boolean(s.mediaUrl) && !s.mediaUrl.includes('instagram.com/');
+  });
 
-  const scrollVideos = (dir: 'prev' | 'next') => {
-    const el = videoTrackRef.current;
-    if (!el) return;
-    const step = Math.min(340, el.clientWidth * 0.8);
-    el.scrollBy({ left: dir === 'next' ? step : -step, behavior: 'smooth' });
-  };
+  const leadStory = validStories[0] || null;
+  const remainingStories = validStories.slice(1);
 
   const handleSubmitStory = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,12 +78,12 @@ const TheTanvoFamily: React.FC = () => {
     setSubmitSuccess(null);
 
     if (!form.customerName.trim()) {
-      setSubmitError('Please enter your name.');
+      setSubmitError('Please share your name.');
       return;
     }
 
     if ((form.contentType === 'video' || form.contentType === 'image') && !mediaFile) {
-      setSubmitError(`Please upload a ${form.contentType} file.`);
+      setSubmitError(`Please attach a ${form.contentType} to share.`);
       return;
     }
 
@@ -130,7 +104,7 @@ const TheTanvoFamily: React.FC = () => {
       });
 
       setSubmitSuccess(
-        data.message || 'Thank you! Your story has been submitted for review by Team TANVO.'
+        data.message || 'Thank you for sharing your moment with Team TANVO.'
       );
       setForm({
         contentType: 'image',
@@ -142,7 +116,7 @@ const TheTanvoFamily: React.FC = () => {
       });
       setMediaFile(null);
     } catch (err: any) {
-      setSubmitError(err.response?.data?.message || 'Failed to submit your story.');
+      setSubmitError(err.response?.data?.message || 'Unable to submit right now.');
     } finally {
       setSubmitting(false);
     }
@@ -150,280 +124,285 @@ const TheTanvoFamily: React.FC = () => {
 
   return (
     <div className="bg-[#F9F5EE] min-h-screen text-[#0D0B0A]">
-      {/* Opening / Hero Section */}
-      <header className="py-20 sm:py-28 px-6 text-center bg-[#F9F5EE] border-b border-[#C9A84C]/25">
-        <div className="max-w-3xl mx-auto">
-          <span className="block font-sans text-[11px] tracking-[0.4em] uppercase text-[#780000] font-medium mb-4">
-            OUR COMMUNITY
-          </span>
-          <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-[#0D0B0A] font-normal tracking-tight leading-tight mb-4">
-            The TANVO Family
-          </h1>
-          <p className="font-serif text-lg sm:text-xl text-[#7A6A58] italic mb-6">
-            More than a purchase. A connection woven together.
-          </p>
-          <p className="font-sans text-sm sm:text-base text-[#595550] leading-relaxed max-w-2xl mx-auto">
-            &ldquo;Every saree has a story. Every person who wears it becomes a part of ours. Meet the people who make TANVO what it is.&rdquo;
-          </p>
+      {/* Editorial Opening */}
+      <header className="max-w-6xl mx-auto px-6 sm:px-10 pt-20 sm:pt-28 pb-14 sm:pb-20 border-b border-[#C9A84C]/25">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+          <div className="lg:col-span-8">
+            <span className="block font-sans text-[10px] sm:text-[11px] tracking-[0.38em] uppercase text-[#780000] font-medium mb-4">
+              THE TANVO JOURNAL · PATRONS &amp; STORIES
+            </span>
+            <h1 className="font-serif text-4xl sm:text-6xl lg:text-[68px] text-[#0D0B0A] font-normal tracking-tight leading-[1.06]">
+              The TANVO Family
+            </h1>
+          </div>
+          <div className="lg:col-span-4 space-y-3">
+            <p className="font-serif text-lg sm:text-xl text-[#7A6A58] italic leading-snug">
+              More than a purchase. A connection woven together.
+            </p>
+            <p className="font-sans text-xs sm:text-sm text-[#595550] leading-relaxed">
+              Every saree has a story. Every person who wears it becomes a part of ours. Meet the people who make TANVO what it is.
+            </p>
+          </div>
         </div>
       </header>
 
-      <main>
-        {/* Section 1: Customer Video Gallery */}
-        {videos.length > 0 && (
-          <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-10 max-w-7xl mx-auto">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-              <div>
-                <span className="block font-sans text-[10px] tracking-[0.35em] uppercase text-[#780000] font-medium mb-1.5">
-                  IN MOTION
-                </span>
-                <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#0D0B0A]">
-                  Customer Video Gallery
-                </h2>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsPaused((p) => !p)}
-                  aria-pressed={isPaused}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#0D0B0A]/20 text-[10px] tracking-[0.2em] uppercase hover:border-[#C9A84C]"
-                >
-                  {isPaused ? <Play size={12} /> : <Pause size={12} />}
-                  <span>{isPaused ? 'Play' : 'Pause'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollVideos('prev')}
-                  aria-label="Previous video"
-                  className="w-9 h-9 flex items-center justify-center border border-[#0D0B0A]/20 hover:border-[#C9A84C]"
-                >
-                  <ChevronLeft size={16} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollVideos('next')}
-                  aria-label="Next video"
-                  className="w-9 h-9 flex items-center justify-center border border-[#0D0B0A]/20 hover:border-[#C9A84C]"
-                >
-                  <ChevronRight size={16} />
-                </button>
-              </div>
-            </div>
-
-            <div
-              ref={videoTrackRef}
-              className="flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {videos.map((v) => (
-                <article
-                  key={v._id}
-                  className="relative flex-shrink-0 w-[72vw] sm:w-[44vw] md:w-[270px] aspect-[9/16] snap-start rounded-xl overflow-hidden bg-[#0D0B0A]"
-                >
-                  <video
-                    src={v.mediaUrl}
-                    poster={v.thumbnailUrl || undefined}
-                    muted
-                    autoPlay={!isPaused}
-                    loop
-                    playsInline
-                    preload="metadata"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#0D0B0A]/90 via-[#0D0B0A]/30 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-4 text-[#F9F5EE]">
-                    {v.customerName && (
-                      <p className="font-sans text-xs font-medium">{v.customerName}</p>
-                    )}
-                    {v.instagramHandle && (
-                      <p className="font-sans text-[11px] text-[#C9A84C]">@{v.instagramHandle}</p>
-                    )}
-                    {v.product && (
-                      <Link
-                        to={`/product/${v.product._id}`}
-                        className="inline-block mt-1.5 font-sans text-[10px] tracking-[0.18em] uppercase text-[#C9A84C] border-b border-[#C9A84C]/50"
-                      >
-                        {v.product.name} &rarr;
-                      </Link>
+      <main className="max-w-6xl mx-auto px-6 sm:px-10">
+        {loading ? (
+          <div className="flex justify-center py-24">
+            <Loader2 className="animate-spin text-[#C9A84C]" size={28} />
+          </div>
+        ) : validStories.length === 0 ? (
+          <section className="py-24 text-center max-w-xl mx-auto">
+            <p className="font-serif text-2xl text-[#0D0B0A] mb-3">
+              Our community journal is unfolding.
+            </p>
+            <p className="font-sans text-sm text-[#595550] leading-relaxed">
+              As patrons share their moments in TANVO handloom, their stories and reflections will appear here.
+            </p>
+          </section>
+        ) : (
+          <>
+            {/* Lead Editorial Spread */}
+            {leadStory && (
+              <section className="py-14 sm:py-20 border-b border-[#C9A84C]/20">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
+                  <div className="lg:col-span-6">
+                    {leadStory.contentType === 'video' ? (
+                      <div className="aspect-[9/16] max-h-[560px] mx-auto lg:mx-0 overflow-hidden bg-[#0D0B0A]">
+                        <video
+                          src={leadStory.mediaUrl}
+                          poster={leadStory.thumbnailUrl || undefined}
+                          muted
+                          autoPlay
+                          loop
+                          playsInline
+                          preload="metadata"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ) : leadStory.contentType === 'image' ? (
+                      <div className="aspect-[4/5] overflow-hidden bg-[#F4EDE0]">
+                        <img
+                          src={leadStory.mediaUrl}
+                          alt={leadStory.customerName || 'TANVO Patron'}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="p-10 sm:p-14 bg-[#F4EDE0] border-l-2 border-[#C9A84C]">
+                        <p className="font-serif text-2xl sm:text-3xl text-[#0D0B0A] leading-relaxed">
+                          &ldquo;{leadStory.caption}&rdquo;
+                        </p>
+                      </div>
                     )}
                   </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
 
-        {/* Section 2: Moments with TANVO (Customer Photograph Gallery) */}
-        {photos.length > 0 && (
-          <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-10 bg-[#F4EDE0]/60 border-y border-[#C9A84C]/15">
-            <div className="max-w-7xl mx-auto">
-              <div className="mb-10">
-                <span className="block font-sans text-[10px] tracking-[0.35em] uppercase text-[#780000] font-medium mb-1.5">
-                  CAPTURED IN HERITAGE
-                </span>
-                <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#0D0B0A]">
-                  Moments with TANVO
-                </h2>
-              </div>
+                  <div className="lg:col-span-6 space-y-5">
+                    <span className="block font-sans text-[10px] tracking-[0.35em] uppercase text-[#7A6A58]">
+                      FEATURED PATRON
+                    </span>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                {photos.map((photo) => (
-                  <article
-                    key={photo._id}
-                    className="bg-[#F9F5EE] border border-[#C9A84C]/20 rounded-xl overflow-hidden flex flex-col"
-                  >
-                    <div className="aspect-[4/5] overflow-hidden bg-[#E9DFCE]">
-                      <img
-                        src={photo.mediaUrl}
-                        alt={photo.customerName || 'TANVO Customer Moment'}
-                        loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
-                      />
+                    {leadStory.caption && leadStory.contentType !== 'review' && (
+                      <blockquote className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#0D0B0A] leading-[1.3] font-normal">
+                        &ldquo;{leadStory.caption}&rdquo;
+                      </blockquote>
+                    )}
+
+                    <div className="pt-2 space-y-1.5">
+                      <p className="font-sans text-sm font-medium text-[#0D0B0A]">
+                        {leadStory.customerName}
+                        {leadStory.instagramHandle && (
+                          <span className="text-[#7A6A58] font-normal ml-2">
+                            @{leadStory.instagramHandle}
+                          </span>
+                        )}
+                      </p>
+
+                      {leadStory.isVerifiedPurchase && (
+                        <p className="inline-flex items-center gap-1.5 font-sans text-[11px] tracking-[0.12em] uppercase text-[#780000]">
+                          <CheckCircle2 size={12} />
+                          Verified Purchase
+                        </p>
+                      )}
                     </div>
-                    <div className="p-5 space-y-2 flex-1 flex flex-col justify-between">
-                      <div>
-                        {(photo.customerName || photo.instagramHandle) && (
-                          <div className="flex items-center gap-2 mb-1.5">
-                            {photo.customerName && (
-                              <span className="font-sans text-xs font-semibold text-[#0D0B0A]">
-                                {photo.customerName}
-                              </span>
-                            )}
-                            {photo.instagramHandle && (
-                              <span className="font-sans text-[11px] text-[#7A6A58]">
-                                @{photo.instagramHandle}
+
+                    {leadStory.product && (
+                      <div className="pt-3">
+                        <Link
+                          to={`/product/${leadStory.product._id}`}
+                          className="inline-flex items-center gap-2 font-sans text-xs tracking-[0.2em] uppercase text-[#0D0B0A] border-b border-[#C9A84C] pb-1 hover:text-[#780000] transition-colors"
+                        >
+                          <span>Worn: {leadStory.product.name}</span>
+                          <span aria-hidden="true">&rarr;</span>
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* Cohesive Editorial Journal Stream (Videos, Photographs & Reflections Woven Together) */}
+            {remainingStories.length > 0 && (
+              <section className="py-16 sm:py-24">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 lg:gap-x-16 gap-y-16 sm:gap-y-24 items-start">
+                  {remainingStories.map((story, idx) => {
+                    const isOffset = idx % 2 === 1;
+
+                    if (story.contentType === 'review') {
+                      return (
+                        <article
+                          key={story._id}
+                          className={`py-8 sm:py-10 px-6 sm:px-8 bg-[#F4EDE0]/70 border-l-2 border-[#C9A84C] ${
+                            isOffset ? 'md:mt-14' : ''
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2 mb-5">
+                            <div className="flex items-center gap-0.5 text-[#C9A84C]">
+                              {Array.from({ length: 5 }).map((_, i) => (
+                                <Star
+                                  key={i}
+                                  size={12}
+                                  fill={i < (story.rating || 5) ? 'currentColor' : 'none'}
+                                />
+                              ))}
+                            </div>
+                            {story.isVerifiedPurchase && (
+                              <span className="inline-flex items-center gap-1 font-sans text-[10px] tracking-[0.14em] uppercase text-[#780000]">
+                                <CheckCircle2 size={11} />
+                                Verified Purchase
                               </span>
                             )}
                           </div>
-                        )}
-                        {photo.caption && (
-                          <p className="font-sans text-xs text-[#595550] leading-relaxed">
-                            {photo.caption}
-                          </p>
-                        )}
-                      </div>
-                      {photo.product && (
-                        <Link
-                          to={`/product/${photo.product._id}`}
-                          className="inline-block pt-2 font-sans text-[10px] tracking-[0.18em] uppercase text-[#780000] hover:text-[#0D0B0A]"
-                        >
-                          {photo.product.name} &rarr;
-                        </Link>
-                      )}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
 
-        {/* Section 3 & 4: Their Stories, Their Words & Loved by Our Customers */}
-        <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-10 max-w-7xl mx-auto">
-          <div className="mb-10">
-            <span className="block font-sans text-[10px] tracking-[0.35em] uppercase text-[#780000] font-medium mb-1.5">
-              LOVED BY OUR CUSTOMERS
-            </span>
-            <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#0D0B0A]">
-              Their Stories, Their Words
-            </h2>
-          </div>
+                          <blockquote className="font-serif text-xl sm:text-2xl text-[#0D0B0A] leading-relaxed mb-6">
+                            &ldquo;{story.caption}&rdquo;
+                          </blockquote>
 
-          {loading ? (
-            <div className="flex justify-center py-16">
-              <Loader2 className="animate-spin text-[#C9A84C]" size={28} />
-            </div>
-          ) : reviews.length === 0 && photos.length === 0 && videos.length === 0 ? (
-            <p className="font-sans text-sm text-[#595550] italic py-8">
-              Customer stories and verified reviews will appear here as our community shares their moments.
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {reviews.map((rev) => (
-                <article
-                  key={rev._id}
-                  className="bg-[#F4EDE0] border border-[#C9A84C]/25 rounded-xl p-6 flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-4">
-                      <div className="flex items-center gap-0.5 text-[#C9A84C]">
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <Star
-                            key={i}
-                            size={13}
-                            fill={i < (rev.rating || 5) ? 'currentColor' : 'none'}
-                          />
-                        ))}
-                      </div>
-                      {rev.isVerifiedPurchase && (
-                        <span className="inline-flex items-center gap-1 text-[10px] tracking-[0.12em] uppercase text-[#0D0B0A]/75 font-medium">
-                          <CheckCircle2 size={11} className="text-[#780000]" />
-                          Verified Purchase
-                        </span>
-                      )}
-                    </div>
+                          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#C9A84C]/25">
+                            <span className="font-sans text-xs font-medium text-[#0D0B0A]">
+                              — {story.customerName}
+                            </span>
+                            {story.product && (
+                              <Link
+                                to={`/product/${story.product._id}`}
+                                className="font-sans text-[11px] tracking-[0.15em] uppercase text-[#7A6A58] hover:text-[#780000] transition-colors"
+                              >
+                                {story.product.name} &rarr;
+                              </Link>
+                            )}
+                          </div>
+                        </article>
+                      );
+                    }
 
-                    <p className="font-serif text-base text-[#0D0B0A] leading-relaxed mb-5">
-                      &ldquo;{rev.caption}&rdquo;
-                    </p>
-                  </div>
-
-                  <div className="pt-4 border-t border-[#C9A84C]/20 flex items-center justify-between gap-3">
-                    <span className="font-sans text-xs font-semibold text-[#0D0B0A]">
-                      {rev.customerName}
-                    </span>
-                    {rev.product && (
-                      <Link
-                        to={`/product/${rev.product._id}`}
-                        className="font-sans text-[11px] text-[#780000] hover:underline truncate max-w-[160px]"
+                    return (
+                      <article
+                        key={story._id}
+                        className={`space-y-4 ${isOffset ? 'md:mt-14' : ''}`}
                       >
-                        {rev.product.name}
-                      </Link>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
+                        <div
+                          className={`overflow-hidden bg-[#0D0B0A] ${
+                            story.contentType === 'video' ? 'aspect-[9/16] max-h-[520px]' : 'aspect-[4/5]'
+                          }`}
+                        >
+                          {story.contentType === 'video' ? (
+                            <video
+                              src={story.mediaUrl}
+                              poster={story.thumbnailUrl || undefined}
+                              muted
+                              autoPlay
+                              loop
+                              playsInline
+                              preload="metadata"
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <img
+                              src={story.mediaUrl}
+                              alt={story.customerName || 'TANVO Patron'}
+                              loading="lazy"
+                              className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.02]"
+                            />
+                          )}
+                        </div>
 
-        {/* Section 5: Become a Part of the TANVO Family */}
-        <section className="py-20 px-6 bg-[#0D0B0A] text-[#F9F5EE] text-center">
-          <div className="max-w-2xl mx-auto">
-            <span className="block font-sans text-[10px] tracking-[0.35em] uppercase text-[#C9A84C] mb-3">
-              SHARE YOUR MOMENT
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal mb-4">
-              Your Story Belongs Here.
-            </h2>
-            <p className="font-sans text-xs sm:text-sm text-[#F9F5EE]/80 leading-relaxed mb-8">
-              Have a TANVO moment to share? We&apos;d love to see how you wear, style and experience our creations. Share your photographs, videos or thoughts and become a part of our growing family.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setSubmitSuccess(null);
-                setSubmitError(null);
-                setIsSubmitOpen(true);
-              }}
-              className="inline-flex items-center gap-2 bg-[#C9A84C] text-[#0D0B0A] px-7 py-3.5 font-sans text-xs tracking-[0.22em] uppercase font-semibold transition-colors hover:bg-[#F9F5EE]"
-            >
-              Share Your TANVO Story
-            </button>
-          </div>
-        </section>
+                        <div className="space-y-2 pt-1">
+                          {story.caption && (
+                            <p className="font-serif text-lg sm:text-xl text-[#0D0B0A] leading-relaxed">
+                              &ldquo;{story.caption}&rdquo;
+                            </p>
+                          )}
+
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <p className="font-sans text-xs text-[#595550]">
+                              <span className="font-medium text-[#0D0B0A]">{story.customerName}</span>
+                              {story.instagramHandle && (
+                                <span className="text-[#7A6A58] ml-1.5">@{story.instagramHandle}</span>
+                              )}
+                            </p>
+
+                            {story.product && (
+                              <Link
+                                to={`/product/${story.product._id}`}
+                                className="font-sans text-[10px] tracking-[0.18em] uppercase text-[#780000] hover:text-[#0D0B0A] border-b border-[#C9A84C]/50 pb-0.5 transition-colors"
+                              >
+                                {story.product.name} &rarr;
+                              </Link>
+                            )}
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+          </>
+        )}
       </main>
 
-      {/* Customer Story Submission Modal (Moderated) */}
+      {/* Warm Editorial Invitation */}
+      <section className="py-20 sm:py-24 px-6 bg-[#F4EDE0] border-t border-[#C9A84C]/25 text-center">
+        <div className="max-w-2xl mx-auto">
+          <span className="block font-sans text-[10px] tracking-[0.35em] uppercase text-[#780000] font-medium mb-3">
+            BECOME PART OF THE STORY
+          </span>
+          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#0D0B0A] font-normal mb-4">
+            Your Story Belongs Here.
+          </h2>
+          <p className="font-sans text-xs sm:text-sm text-[#595550] leading-relaxed mb-8">
+            Have a TANVO moment to share? We&apos;d love to see how you wear, style and experience our creations. Share your photographs, videos or thoughts and become a part of our growing family.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSubmitSuccess(null);
+              setSubmitError(null);
+              setIsSubmitOpen(true);
+            }}
+            className="inline-flex items-center gap-2.5 bg-[#0D0B0A] text-[#F9F5EE] px-7 py-3.5 font-sans text-xs tracking-[0.22em] uppercase font-medium transition-colors duration-300 hover:bg-[#780000]"
+          >
+            Share Your TANVO Story
+          </button>
+        </div>
+      </section>
+
+      {/* Welcoming Story-Sharing Modal */}
       {isSubmitOpen && (
-        <div className="fixed inset-0 z-[100] bg-black/65 flex items-center justify-center p-3 sm:p-4">
-          <div className="bg-[#F9F5EE] rounded-xl max-w-lg w-full max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-[100] bg-black/55 flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-[#F9F5EE] rounded-lg max-w-md w-full max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[#C9A84C]/25 flex-shrink-0">
-              <h3 className="font-serif text-xl text-[#0D0B0A]">Share Your TANVO Story</h3>
+              <div>
+                <h3 className="font-serif text-xl text-[#0D0B0A]">Share Your Moment</h3>
+                <p className="font-sans text-[11px] text-[#7A6A58]">
+                  A note for Team TANVO
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setIsSubmitOpen(false)}
-                aria-label="Close submission modal"
+                aria-label="Close"
                 className="p-1 text-[#595550] hover:text-[#0D0B0A]"
               >
                 <X size={20} />
@@ -432,15 +411,15 @@ const TheTanvoFamily: React.FC = () => {
 
             <div className="overflow-y-auto p-5 space-y-4 flex-1">
               {submitSuccess ? (
-                <div className="p-5 bg-emerald-50 border border-emerald-200 rounded text-center space-y-3">
-                  <p className="font-serif text-lg text-emerald-900">Thank You!</p>
-                  <p className="font-sans text-xs text-emerald-800">{submitSuccess}</p>
+                <div className="p-5 bg-white border border-[#C9A84C]/30 rounded text-center space-y-3">
+                  <p className="font-serif text-xl text-[#0D0B0A]">With Gratitude</p>
+                  <p className="font-sans text-xs text-[#595550] leading-relaxed">{submitSuccess}</p>
                   <button
                     type="button"
                     onClick={() => setIsSubmitOpen(false)}
-                    className="px-5 py-2 bg-[#0D0B0A] text-[#F9F5EE] text-xs uppercase tracking-wider rounded"
+                    className="px-5 py-2 bg-[#0D0B0A] text-[#F9F5EE] text-xs uppercase tracking-wider"
                   >
-                    Close
+                    Done
                   </button>
                 </div>
               ) : (
@@ -448,39 +427,6 @@ const TheTanvoFamily: React.FC = () => {
                   {submitError && (
                     <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded">
                       {submitError}
-                    </div>
-                  )}
-
-                  <div>
-                    <label className="block text-xs font-medium text-[#0D0B0A] mb-1">
-                      What would you like to share?
-                    </label>
-                    <select
-                      value={form.contentType}
-                      onChange={(e) => setForm({ ...form, contentType: e.target.value as any })}
-                      className="w-full px-3 py-2 border border-stone-300 rounded text-sm bg-white"
-                    >
-                      <option value="image">Photograph</option>
-                      <option value="video">Short Video (9:16)</option>
-                      <option value="review">Written Story / Testimonial</option>
-                    </select>
-                  </div>
-
-                  {(form.contentType === 'image' || form.contentType === 'video') && (
-                    <div>
-                      <label className="block text-xs font-medium text-[#0D0B0A] mb-1">
-                        Upload {form.contentType === 'video' ? 'Video (MP4/MOV, max 50MB)' : 'Photograph (JPG/PNG, max 10MB)'}
-                      </label>
-                      <label className="flex items-center justify-center gap-2 px-4 py-3 border border-dashed border-stone-400 rounded cursor-pointer bg-white text-xs text-stone-600">
-                        <Upload size={15} />
-                        <span>{mediaFile ? mediaFile.name : 'Choose file...'}</span>
-                        <input
-                          type="file"
-                          accept={form.contentType === 'video' ? 'video/mp4,video/quicktime,video/webm' : 'image/jpeg,image/png,image/webp'}
-                          onChange={(e) => setMediaFile(e.target.files?.[0] || null)}
-                          className="hidden"
-                        />
-                      </label>
                     </div>
                   )}
 
@@ -500,7 +446,7 @@ const TheTanvoFamily: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-[#0D0B0A] mb-1">
-                        Instagram Handle (optional)
+                        Instagram (optional)
                       </label>
                       <input
                         type="text"
@@ -514,36 +460,66 @@ const TheTanvoFamily: React.FC = () => {
 
                   <div>
                     <label className="block text-xs font-medium text-[#0D0B0A] mb-1">
-                      Your Story / Caption
+                      Your Reflection
                     </label>
                     <textarea
                       rows={3}
                       maxLength={500}
                       value={form.caption}
                       onChange={(e) => setForm({ ...form, caption: e.target.value })}
-                      placeholder="Tell us about your TANVO moment..."
+                      placeholder="How did wearing TANVO feel?"
                       className="w-full px-3 py-2 border border-stone-300 rounded text-sm bg-white"
                     />
                   </div>
 
-                  {products.length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-medium text-[#0D0B0A] mb-1">
-                        Which TANVO piece are you wearing? (optional)
+                        Share Type
                       </label>
                       <select
-                        value={form.product}
-                        onChange={(e) => setForm({ ...form, product: e.target.value })}
+                        value={form.contentType}
+                        onChange={(e) => setForm({ ...form, contentType: e.target.value as any })}
                         className="w-full px-3 py-2 border border-stone-300 rounded text-sm bg-white"
                       >
-                        <option value="">— Select product —</option>
-                        {products.map((p) => (
-                          <option key={p._id} value={p._id}>
-                            {p.name}
-                          </option>
-                        ))}
+                        <option value="image">Photograph</option>
+                        <option value="video">Short Video</option>
+                        <option value="review">Written Note</option>
                       </select>
                     </div>
+
+                    {products.length > 0 && (
+                      <div>
+                        <label className="block text-xs font-medium text-[#0D0B0A] mb-1">
+                          Piece Worn (optional)
+                        </label>
+                        <select
+                          value={form.product}
+                          onChange={(e) => setForm({ ...form, product: e.target.value })}
+                          className="w-full px-3 py-2 border border-stone-300 rounded text-sm bg-white"
+                        >
+                          <option value="">— Optional —</option>
+                          {products.map((p) => (
+                            <option key={p._id} value={p._id}>
+                              {p.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                  </div>
+
+                  {(form.contentType === 'image' || form.contentType === 'video') && (
+                    <label className="flex items-center justify-center gap-2 px-4 py-3 border border-dashed border-stone-400 rounded cursor-pointer bg-white text-xs text-stone-600">
+                      <Upload size={15} />
+                      <span>{mediaFile ? mediaFile.name : `Attach ${form.contentType}...`}</span>
+                      <input
+                        type="file"
+                        accept={form.contentType === 'video' ? 'video/mp4,video/quicktime,video/webm' : 'image/jpeg,image/png,image/webp'}
+                        onChange={(e) => setMediaFile(e.target.files?.[0] || null)}
+                        className="hidden"
+                      />
+                    </label>
                   )}
 
                   <label className="flex items-start gap-2.5 p-3 bg-white border border-[#C9A84C]/30 rounded cursor-pointer">
@@ -554,7 +530,7 @@ const TheTanvoFamily: React.FC = () => {
                       className="mt-0.5"
                     />
                     <span className="text-[11px] text-[#595550] leading-relaxed">
-                      I grant TANVO permission to review and feature my submitted story, photograph, or video on TANVO&apos;s website and official platforms.
+                      I&apos;m happy for TANVO to feature my story, photograph, or video on TANVO&apos;s website and official platforms.
                     </span>
                   </label>
                 </form>
@@ -574,10 +550,10 @@ const TheTanvoFamily: React.FC = () => {
                   type="submit"
                   form="family-story-submit-form"
                   disabled={submitting}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0D0B0A] text-[#F9F5EE] text-xs uppercase tracking-wider font-medium rounded hover:bg-[#780000] disabled:opacity-60"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0D0B0A] text-[#F9F5EE] text-xs uppercase tracking-wider font-medium hover:bg-[#780000] disabled:opacity-60"
                 >
                   {submitting && <Loader2 size={14} className="animate-spin" />}
-                  {submitting ? 'Submitting...' : 'Submit Story'}
+                  {submitting ? 'Sending...' : 'Send to TANVO'}
                 </button>
               </div>
             )}
