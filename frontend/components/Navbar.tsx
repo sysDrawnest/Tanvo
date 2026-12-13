@@ -356,6 +356,7 @@ const Navbar: React.FC = () => {
     { to: '/about', label: 'About' },
     { to: '/contact', label: 'Support' },
     { to: '/journal', label: 'Craft Chronicles' },
+    { to: '/the-tanvo-family', label: 'The TANVO Family' },
   ];
 
   return (

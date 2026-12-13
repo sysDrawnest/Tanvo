@@ -1,7 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play, X, ArrowRight, Pause } from 'lucide-react';
-import { STORIES } from '../constants';
 
 // --- Sub-Components ---
 
@@ -245,7 +245,6 @@ const Journal: React.FC = () => {
                 <FabricShowcase />
                 <WeaveAnatomy />
                 <ZariDetail />
-                <StoriesSection />
 
                 <section className="py-24 px-6 bg-white">
                     <div className="max-w-3xl mx-auto text-center font-sans">
@@ -255,6 +254,28 @@ const Journal: React.FC = () => {
                             <div className="w-2 h-2 rounded-full bg-tanvoPrimary opacity-50"></div>
                             <div className="w-2 h-2 rounded-full bg-tanvoPrimary opacity-20"></div>
                         </div>
+                    </div>
+                </section>
+
+                {/* Editorial Transition Banner to The TANVO Family */}
+                <section className="py-20 px-6 bg-[#F9F5EE] border-t border-[#C9A84C]/25">
+                    <div className="max-w-3xl mx-auto text-center">
+                        <span className="block font-sans text-[11px] tracking-[0.35em] uppercase text-[#780000] font-medium mb-4">
+                            THE TANVO FAMILY
+                        </span>
+                        <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#0D0B0A] font-normal leading-tight mb-4">
+                            From the hands that weave to the hearts that wear.
+                        </h2>
+                        <p className="font-sans text-sm sm:text-base text-[#595550] italic mb-8">
+                            &ldquo;Discover the people who make TANVO special.&rdquo;
+                        </p>
+                        <Link
+                            to="/the-tanvo-family"
+                            className="inline-flex items-center gap-2.5 bg-[#0D0B0A] text-[#F9F5EE] px-7 py-3.5 font-sans text-xs tracking-[0.22em] uppercase font-medium transition-colors duration-300 hover:bg-[#780000]"
+                        >
+                            <span>Explore The TANVO Family</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </Link>
                     </div>
                 </section>
             </main>

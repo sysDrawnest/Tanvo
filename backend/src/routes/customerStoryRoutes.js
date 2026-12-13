@@ -3,6 +3,7 @@ import { protect, admin } from '../middleware/auth.js';
 import { uploadStoryMedia, handleStoryUploadError } from '../middleware/upload.js';
 import {
   getPublicCustomerStories,
+  submitPublicCustomerStory,
   getAdminCustomerStories,
   createCustomerStory,
   updateCustomerStory,
@@ -13,6 +14,12 @@ import {
 
 export const publicCustomerStoryRouter = express.Router();
 publicCustomerStoryRouter.get('/', getPublicCustomerStories);
+publicCustomerStoryRouter.post(
+  '/submit',
+  uploadStoryMedia.fields([{ name: 'media', maxCount: 1 }]),
+  handleStoryUploadError,
+  submitPublicCustomerStory
+);
 
 export const adminCustomerStoryRouter = express.Router();
 adminCustomerStoryRouter.use(protect);

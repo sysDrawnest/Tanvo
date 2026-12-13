@@ -184,6 +184,108 @@ export const getPublicCustomerStories = async (req, res) => {
   }
 };
 
+// @desc    Public customer story submission (saved as unpublished draft for admin moderation)
+// @route   POST /api/customer-stories/submit
+// @access  Public
+export const submitPublicCustomerStory = async (req, res) => {
+  try {
+    const {
+      contentType = 'image',
+      customerName = '',
+      instagramHandle = '',
+      caption = '',
+      product = null,
+      consentGranted,
+    } = req.body;
+
+    if (!customerName.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please enter your name.',
+      });
+    }
+
+    if (!['video', 'image', 'review'].includes(contentType)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid content type.',
+      });
+    }
+
+    const parsedConsent = parseBoolean(consentGranted, false);
+    const mediaFile = req.files?.media?.[0];
+
+    if ((contentType === 'video' || contentType === 'image') && !mediaFile) {
+      return res.status(400).json({
+        success: false,
+        message: `Please upload a ${contentType} file.`,
+      });
+    }
+
+    if (contentType === 'review' && !caption.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please share your story or testimonial.',
+      });
+    }
+
+    let mediaUrl = '';
+    let thumbnailUrl = '';
+    let cloudinaryPublicId = '';
+    let cloudinaryResourceType = '';
+
+    if (mediaFile) {
+      const isVideo = mediaFile.mimetype.startsWith('video/');
+      const resourceType = isVideo ? 'video' : 'image';
+      const uploadResult = await uploadToCloudinary(mediaFile.buffer, {
+        folder: 'tanvo/customer-stories/submissions',
+        resource_type: resourceType,
+      });
+
+      cloudinaryPublicId = uploadResult.public_id;
+      cloudinaryResourceType = resourceType;
+
+      if (isVideo) {
+        mediaUrl = buildOptimizedVideoUrl(uploadResult.public_id, uploadResult.secure_url);
+        thumbnailUrl = buildVideoPosterUrl(uploadResult.public_id);
+      } else {
+        mediaUrl = buildOptimizedImageUrl(uploadResult.public_id, uploadResult.secure_url);
+        thumbnailUrl = mediaUrl;
+      }
+    }
+
+    await CustomerStory.create({
+      contentType,
+      source: 'website',
+      customerName: customerName.trim(),
+      instagramHandle: instagramHandle.trim().replace(/^@+/, ''),
+      caption: caption.trim(),
+      mediaUrl,
+      thumbnailUrl,
+      cloudinaryPublicId,
+      cloudinaryResourceType,
+      product: product || null,
+      consentGranted: parsedConsent,
+      consentDate: parsedConsent ? new Date() : null,
+      consentMethod: parsedConsent ? 'website_terms' : '',
+      isPublished: false, // Always requires admin moderation
+      isFeatured: false,
+      displayOrder: 99,
+    });
+
+    res.status(201).json({
+      success: true,
+      message: 'Thank you! Your story has been submitted for review by Team TANVO.',
+    });
+  } catch (error) {
+    console.error('Error submitting public customer story:', error);
+    res.status(400).json({
+      success: false,
+      message: error.message || 'Failed to submit your story.',
+    });
+  }
+};
+
 // @desc    Get all customer stories for Admin Dashboard
 // @route   GET /api/admin/customer-stories
 // @access  Private/Admin

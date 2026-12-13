@@ -302,6 +302,7 @@ const Footer: React.FC = () => {
               <Link to="/shipping" className="footer-link">Shipping Policy</Link>
               <Link to="/returns" className="footer-link">Returns & Refunds</Link>
               <Link to="/contact" className="footer-link">Support Hub</Link>
+              <Link to="/the-tanvo-family" className="footer-link">The TANVO Family</Link>
               <Link to="/report-bug" className="footer-link policies-full-row" style={{ color: 'var(--terra)', fontWeight: 500 }}>Report a Problem</Link>
             </div>
           </div>

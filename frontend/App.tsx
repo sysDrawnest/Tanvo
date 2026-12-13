@@ -34,6 +34,7 @@ import Returns from './pages/Returns';
 import Shipping from './pages/Shipping';
 import FAQ from './pages/FAQ';
 import Journal from './pages/Journal';
+import TheTanvoFamily from './pages/TheTanvoFamily';
 
 // Admin Pages (nested routes)
 import AdminDashboard from './pages/admin/AdminDashboard';
@@ -100,6 +101,7 @@ const AppContent: React.FC = () => {
           <Route path="/shipping" element={<Shipping />} />
           <Route path="/faq" element={<FAQ />} />
           <Route path="/journal" element={<Journal />} />
+          <Route path="/the-tanvo-family" element={<TheTanvoFamily />} />
           <Route path="/report-bug" element={<ReportBug />} />
 
           {/* Auth Specialized Routes */}
