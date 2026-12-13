@@ -658,7 +658,26 @@ const Shop: React.FC = () => {
       <div className="shop-page">
         {/* ── HERO ── */}
         <div className="shop-hero">
-          <img src="/shop_hero.jpeg" alt="Artisanal handloom heritage" />
+          <img
+            src={
+              activeCategory === 'Kids Collection'
+                ? '/Kids%20shop%20banner.jpg'
+                : activeCategory === 'Men' || sortParam === '-createdAt'
+                ? '/Mens%20traditional%20banner.jpg'
+                : searchParams.get('style') === 'Modern,Designer'
+                ? '/Morden%20saree%20banner%20.jpeg'
+                : '/shop_hero.jpeg'
+            }
+            alt={
+              activeCategory === 'Kids Collection'
+                ? 'TANVO Kids Collection'
+                : activeCategory === 'Men' || sortParam === '-createdAt'
+                ? "TANVO Men's Traditional Collection"
+                : searchParams.get('style') === 'Modern,Designer'
+                ? 'TANVO Modern Muse Collection'
+                : 'Artisanal handloom heritage'
+            }
+          />
           <div className="shop-hero-overlay" />
           <div className="shop-hero-text">
             <p className="shop-hero-eyebrow">The Archive</p>
