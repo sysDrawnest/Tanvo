@@ -496,10 +496,17 @@ const Navbar: React.FC = () => {
                     <div className="nav-dropdown-content">
                       {link.subLinks?.map(sub => (
                         <div key={sub.label} className="nav-sub-wrap relative">
-                          <div className="nav-sub-item flex justify-between items-center cursor-default">
-                            {sub.label}
-                            <ArrowUpRight size={10} className="opacity-40" />
-                          </div>
+                          {sub.to && !sub.nested ? (
+                            <Link to={sub.to} className="nav-sub-item flex justify-between items-center">
+                              {sub.label}
+                              <ArrowUpRight size={10} className="opacity-40" />
+                            </Link>
+                          ) : (
+                            <div className="nav-sub-item flex justify-between items-center cursor-default">
+                              {sub.label}
+                              <ArrowUpRight size={10} className="opacity-40" />
+                            </div>
+                          )}
 
                           {sub.nested && (
                             <div className="nested-dropdown-content">
