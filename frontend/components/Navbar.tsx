@@ -349,10 +349,23 @@ const Navbar: React.FC = () => {
         }
       ]
     },
-    { to: '/shop', label: 'Collections' },
+    {
+      to: '/shop',
+      label: 'Collections',
+      subItems: [
+        { label: 'All Collections', to: '/shop' },
+        { label: 'Sambalpuri', to: '/shop?weave=Sambalpuri' },
+        { label: 'Khandua', to: '/shop?weave=Khandua' },
+        { label: 'Bomkai', to: '/shop?weave=Bomkai' },
+        { label: 'Silk', to: '/shop?fabric=Silk' },
+        { label: 'Tussar', to: '/shop?fabric=Tussar' },
+        { label: 'Modern Saree', to: '/shop?style=Modern,Designer' },
+        { label: "Men's Traditional", to: '/shop?category=Men' },
+        { label: 'Kids Collection', to: '/shop?category=Kids+Collection' },
+      ]
+    },
     { to: '/shop?sort=newest', label: 'New Arrivals' },
     { to: '/shop?sort=popular', label: 'Best Sellers' },
-    { to: '/shop?category=Kids+Collection', label: 'Kids Collection' },
     { to: '/about', label: 'About' },
     { to: '/contact', label: 'Support' },
     { to: '/journal', label: 'Craft Chronicles' },
