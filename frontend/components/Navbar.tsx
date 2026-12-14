@@ -352,7 +352,7 @@ const Navbar: React.FC = () => {
     {
       to: '/shop',
       label: 'Collections',
-      subItems: [
+      subLinks: [
         { label: 'All Collections', to: '/shop' },
         { label: 'Sambalpuri', to: '/shop?weave=Sambalpuri' },
         { label: 'Khandua', to: '/shop?weave=Khandua' },
