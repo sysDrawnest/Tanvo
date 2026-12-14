@@ -800,23 +800,36 @@ const Navbar: React.FC = () => {
                             >
                               <div className="pb-6">
                                 {link.subLinks?.map(sub => (
-                                  <div key={sub.label} className="px-8 pt-4 pb-2">
-                                    <div className="text-[10px] uppercase tracking-widest text-brand-secondary mb-3 opacity-80 font-bold border-l-2 border-brand-secondary pl-3">
-                                      {sub.label}
-                                    </div>
-                                    <div className="flex flex-col gap-3 pl-4">
-                                      {sub.nested?.map(nest => (
-                                        <Link
-                                          key={nest.label}
-                                          to={nest.to}
-                                          className="text-white/60 text-sm hover:text-white transition-colors py-1 flex items-center justify-between group"
-                                          onClick={() => setIsDrawerOpen(false)}
-                                        >
-                                          <span>{nest.label}</span>
-                                          <ArrowUpRight size={10} className="opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all text-brand-secondary" />
-                                        </Link>
-                                      ))}
-                                    </div>
+                                  <div key={sub.label} className="px-8 pt-3 pb-1">
+                                    {sub.to && !sub.nested ? (
+                                      <Link
+                                        to={sub.to}
+                                        onClick={() => setIsDrawerOpen(false)}
+                                        className="flex items-center justify-between text-white/85 hover:text-white text-sm tracking-wide py-1.5 border-l-2 border-[#C9A84C] pl-3 transition-colors"
+                                      >
+                                        <span>{sub.label}</span>
+                                        <ArrowUpRight size={12} className="text-[#C9A84C]" />
+                                      </Link>
+                                    ) : (
+                                      <>
+                                        <div className="text-[10px] uppercase tracking-widest text-[#C9A84C] mb-3 font-bold border-l-2 border-[#C9A84C] pl-3">
+                                          {sub.label}
+                                        </div>
+                                        <div className="flex flex-col gap-3 pl-4">
+                                          {sub.nested?.map(nest => (
+                                            <Link
+                                              key={nest.label}
+                                              to={nest.to}
+                                              className="text-white/75 text-sm hover:text-white transition-colors py-1 flex items-center justify-between group"
+                                              onClick={() => setIsDrawerOpen(false)}
+                                            >
+                                              <span>{nest.label}</span>
+                                              <ArrowUpRight size={10} className="opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all text-[#C9A84C]" />
+                                            </Link>
+                                          ))}
+                                        </div>
+                                      </>
+                                    )}
                                   </div>
                                 ))}
                               </div>
