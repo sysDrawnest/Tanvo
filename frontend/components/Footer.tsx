@@ -223,57 +223,6 @@ const Footer: React.FC = () => {
               experiences have reached homes across India. And guess what? We're just getting started.
             </p>
           </div>
-
-          {/* Newsletter Section */}
-          <div style={{ flex: '0 1 340px', background: 'rgba(249,245,238,0.03)', padding: '32px', backdropFilter: 'blur(10px)', border: '1px solid rgba(249,245,238,0.06)' }}>
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              marginBottom: 16
-            }}>
-              <Mail size={16} color="var(--terra)" />
-              <p style={{ color: 'var(--terra)', fontSize: 10, fontWeight: 500, letterSpacing: '0.28em', textTransform: 'uppercase', fontFamily: "'Cinzel',serif", margin: 0 }}>
-                Newsletter
-              </p>
-            </div>
-            <p style={{ color: 'rgba(249,245,238,0.4)', fontSize: 12, fontWeight: 300, marginBottom: 24, lineHeight: 1.6, fontFamily: "'Raleway',sans-serif" }}>
-              Join our community to receive exclusive offers and stories from master weavers.
-            </p>
-            <form onSubmit={handleSubscribe} style={{ display: 'flex', gap: 12, flexDirection: 'column' }}>
-              <input
-                type="email"
-                placeholder="Your email address"
-                className="newsletter-input"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-              <button style={{
-                background: 'var(--terra)',
-                color: 'var(--ivory)',
-                border: 'none',
-                padding: '12px 24px',
-                fontSize: 9,
-                fontWeight: 500,
-                cursor: 'pointer',
-                letterSpacing: '0.28em',
-                textTransform: 'uppercase',
-                transition: 'all 0.3s ease',
-                fontFamily: "'Cinzel', serif"
-              }}
-                onMouseEnter={(e) => e.currentTarget.style.background = 'var(--terra-light)'}
-                onMouseLeave={(e) => e.currentTarget.style.background = 'var(--terra)'}
-              >
-                {isSubscribed ? '✓ Subscribed' : 'Subscribe'}
-              </button>
-            </form>
-            {isSubscribed && (
-              <p style={{ color: 'var(--terra)', fontSize: 11, marginTop: 12, textAlign: 'center', fontFamily: "'Cinzel',serif", letterSpacing: '0.2em' }}>
-                Thank you ✦
-              </p>
-            )}
-          </div>
         </div>
 
         {/* Links Grid */}
